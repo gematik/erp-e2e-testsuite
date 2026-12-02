@@ -21,7 +21,6 @@
 package de.gematik.test.erezept.fdv.steps;
 
 import static net.serenitybdd.screenplay.GivenWhenThen.*;
-import static net.serenitybdd.screenplay.GivenWhenThen.then;
 
 import de.gematik.test.erezept.common.screenplay.questions.ResponseOfAbortOperation;
 import de.gematik.test.erezept.common.screenplay.task.AbortPrescription;

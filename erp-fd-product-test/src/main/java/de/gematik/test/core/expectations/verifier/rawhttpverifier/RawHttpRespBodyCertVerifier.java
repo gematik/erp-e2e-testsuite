@@ -22,9 +22,9 @@ package de.gematik.test.core.expectations.verifier.rawhttpverifier;
 
 import static java.text.MessageFormat.format;
 
+import de.gematik.bbriccs.pki.PkiCertificatesEnvelop;
 import de.gematik.test.core.expectations.requirements.ErpAfos;
 import de.gematik.test.core.expectations.verifier.VerificationStep;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.PKICertificatesDTOEnvelop;
 import java.security.cert.X509Certificate;
 import java.util.Collection;
 import java.util.Set;
@@ -39,27 +39,27 @@ public class RawHttpRespBodyCertVerifier {
     throw new AssertionError("do not instantiate!");
   }
 
-  public static VerificationStep<PKICertificatesDTOEnvelop> bodyContainsAddRoots(
+  public static VerificationStep<PkiCertificatesEnvelop> bodyContainsAddRoots(
       Collection<X509Certificate> expected) {
-    return bodyContainsCert(PKICertificatesDTOEnvelop::getAddRoots, expected, " add_roots");
+    return bodyContainsCert(PkiCertificatesEnvelop::getAddRoots, expected, " add_roots");
   }
 
-  public static VerificationStep<PKICertificatesDTOEnvelop> bodyContainsCaCerts(
+  public static VerificationStep<PkiCertificatesEnvelop> bodyContainsCaCerts(
       Collection<X509Certificate> expected) {
-    return bodyContainsCert(PKICertificatesDTOEnvelop::getCaCerts, expected, "ca_cert");
+    return bodyContainsCert(PkiCertificatesEnvelop::getCaCerts, expected, "ca_cert");
   }
 
-  private static VerificationStep<PKICertificatesDTOEnvelop> bodyContainsCert(
-      Function<PKICertificatesDTOEnvelop, Set<X509Certificate>> certFunction,
+  private static VerificationStep<PkiCertificatesEnvelop> bodyContainsCert(
+      Function<PkiCertificatesEnvelop, Set<X509Certificate>> certFunction,
       Collection<X509Certificate> expected,
       String objectUnderTest) {
-    Predicate<PKICertificatesDTOEnvelop> predicate =
+    Predicate<PkiCertificatesEnvelop> predicate =
         body ->
             certFunction.apply(body).containsAll(expected)
                 && expected.containsAll(certFunction.apply(body));
 
     val step =
-        new VerificationStep.StepBuilder<PKICertificatesDTOEnvelop>(
+        new VerificationStep.StepBuilder<PkiCertificatesEnvelop>(
             ErpAfos.A_24466.getRequirement(),
             format("Es ist im Body der Key: {0} enthalten", objectUnderTest));
     return step.predicate(predicate).accept();

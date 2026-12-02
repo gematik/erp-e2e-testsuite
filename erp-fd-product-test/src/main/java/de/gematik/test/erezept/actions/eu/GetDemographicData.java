@@ -41,12 +41,13 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Slf4j
+// constructor is instrumented instantiated
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class GetDemographicData extends ErpAction<EuPrescriptionBundle> {
 
   private final KVNR kvnr;
@@ -54,6 +55,7 @@ public class GetDemographicData extends ErpAction<EuPrescriptionBundle> {
   private final List<Consumer<EuGetPrescriptionInput>> manipulator;
 
   @Override
+  @Step("{0} ruft die Demographiedaten für KVNR #kvnr mit dem accessCode #accessCode ab")
   public ErpInteraction<EuPrescriptionBundle> answeredBy(Actor actor) {
     val baseData = SafeAbility.getAbility(actor, ProvidePharmacyBaseData.class);
 
@@ -100,7 +102,9 @@ public class GetDemographicData extends ErpAction<EuPrescriptionBundle> {
     }
 
     public GetDemographicData withAccessCode(EuAccessCode accessCode) {
-      return new GetDemographicData(kvnr, accessCode, manipulator);
+      return new Instrumented.InstrumentedBuilder<>(
+              GetDemographicData.class, new Object[] {kvnr, accessCode, manipulator})
+          .newInstance();
     }
   }
 }

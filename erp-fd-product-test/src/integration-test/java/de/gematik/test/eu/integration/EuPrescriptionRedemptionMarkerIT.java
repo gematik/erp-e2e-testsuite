@@ -44,6 +44,7 @@ import de.gematik.test.erezept.actions.eu.GrantEuConsent;
 import de.gematik.test.erezept.actions.eu.PatchPrescriptionForEuRedemption;
 import de.gematik.test.erezept.actors.DoctorActor;
 import de.gematik.test.erezept.actors.PatientActor;
+import de.gematik.test.erezept.actors.PharmacyActor;
 import de.gematik.test.erezept.client.rest.param.IQueryParameter;
 import de.gematik.test.erezept.client.rest.param.SearchPrefix;
 import de.gematik.test.erezept.client.rest.param.SortOrder;
@@ -93,6 +94,9 @@ class EuPrescriptionRedemptionMarkerIT extends ErpTest {
 
   @Actor(name = "Leonie Hütter")
   private PatientActor leonie;
+
+  @Actor(name = "Am Flughafen")
+  private PharmacyActor pharmacy;
 
   private static Stream<Arguments> mvoPrescriptionTypesProvider() {
     val composer =
@@ -384,7 +388,6 @@ class EuPrescriptionRedemptionMarkerIT extends ErpTest {
     val taskId = erxTask.getTaskId();
 
     // close the prescription as national pharmacy
-    val pharmacy = this.getPharmacyNamed("Am Flughafen");
     val acceptBundle =
         pharmacy.performs(AcceptPrescription.forTheTask(erxTask)).getExpectedResponse();
     pharmacy.performs(ClosePrescription.acceptedWith(acceptBundle)).getExpectedResponse();
@@ -439,6 +442,42 @@ class EuPrescriptionRedemptionMarkerIT extends ErpTest {
             .hasResponseWith(returnCode(200))
             .and(hasRedeemableByProperties(true))
             .and(hasRedeemableByPatientAuthorization(true))
+            .isCorrect());
+  }
+
+  @Test
+  @TestcaseId("ERP_EU_PATCH_PRESCRIPTION_08")
+  @DisplayName("Markieren eines E-Rezepts im Status INPROGRESS schlägt fehl")
+  void shouldRejectPatchForInProgressPrescription() {
+    val erxTask =
+        doctor
+            .performs(
+                IssuePrescription.forPatient(sina)
+                    .ofAssignmentKind(PrescriptionAssignmentKind.PHARMACY_ONLY)
+                    .withRandomKbvBundle())
+            .getExpectedResponse();
+
+    val taskId = erxTask.getTaskId();
+
+    pharmacy.performs(AcceptPrescription.forTheTask(erxTask)).getExpectedResponse();
+
+    val taskResponse = sina.performs(TheTask.withId(taskId));
+    sina.attemptsTo(
+        Verify.that(taskResponse)
+            .withExpectedType()
+            .has(prescriptionInStatus(Task.TaskStatus.INPROGRESS))
+            .isCorrect());
+
+    val patchResponse = sina.performs(PatchPrescriptionForEuRedemption.of(taskId));
+
+    sina.attemptsTo(
+        Verify.that(patchResponse)
+            .withOperationOutcome()
+            .hasResponseWith(returnCode(403))
+            .and(
+                operationOutcomeContainsInDetailText(
+                    "Operation only allowed by insurant owning the task and task status is ready",
+                    ErpAfos.A_27072))
             .isCorrect());
   }
 }

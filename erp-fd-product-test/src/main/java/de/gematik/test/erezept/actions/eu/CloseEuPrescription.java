@@ -48,10 +48,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
 import net.serenitybdd.core.Serenity;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import org.hl7.fhir.r4.model.Identifier;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+// constructor is instrumented instantiated
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class CloseEuPrescription extends ErpAction<EmptyResource> {
 
@@ -176,7 +178,10 @@ public class CloseEuPrescription extends ErpAction<EmptyResource> {
     }
 
     public CloseEuPrescription withAccepted(KbvErpBundle kbvErpBundle) {
-      return new CloseEuPrescription(kbvErpBundle, accessCode, kvnr, fhirCloseMutators);
+      return new Instrumented.InstrumentedBuilder<>(
+              CloseEuPrescription.class,
+              new Object[] {kbvErpBundle, accessCode, kvnr, fhirCloseMutators})
+          .newInstance();
     }
   }
 }

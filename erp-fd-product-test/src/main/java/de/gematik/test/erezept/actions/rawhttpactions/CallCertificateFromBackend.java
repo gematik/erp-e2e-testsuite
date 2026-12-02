@@ -20,32 +20,43 @@
 
 package de.gematik.test.erezept.actions.rawhttpactions;
 
+import de.gematik.bbriccs.pki.PkiCertificatesEnvelop;
 import de.gematik.test.erezept.abilities.RawHttpAbility;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.PKICertificatesDTOEnvelop;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import java.util.Optional;
 import kong.unirest.core.HttpResponse;
 import lombok.AllArgsConstructor;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.Serenity;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Question;
 
 @AllArgsConstructor
-public class CallCertificateFromBackend
-    implements Question<HttpResponse<PKICertificatesDTOEnvelop>> {
+public class CallCertificateFromBackend implements Question<HttpResponse<PkiCertificatesEnvelop>> {
+
   private String rootCA;
 
   public static CallCertificateFromBackend withRootCa(String rootCA) {
-    return new CallCertificateFromBackend(rootCA);
+    return Instrumented.instanceOf(CallCertificateFromBackend.class).withProperties(rootCA);
   }
 
   @Override
-  public HttpResponse<PKICertificatesDTOEnvelop> answeredBy(Actor actor) {
+  @Step("{0} ruft vom Backend das Zertifikat für die rootCA #rootCA ab")
+  public HttpResponse<PkiCertificatesEnvelop> answeredBy(Actor actor) {
     val httpClient = SafeAbility.getAbility(actor, RawHttpAbility.class);
-    return httpClient
-        .get("/PKICertificates")
-        .queryString("currentRoot", rootCA)
-        .asObject(PKICertificatesDTOEnvelop.class)
-        .map(actual -> Optional.ofNullable(actual).orElseGet(PKICertificatesDTOEnvelop::new));
+    val response =
+        httpClient
+            .get("/PKICertificates")
+            .queryString("currentRoot", rootCA)
+            .asObject(PkiCertificatesEnvelop.class)
+            .map(actual -> Optional.ofNullable(actual).orElseGet(PkiCertificatesEnvelop::new));
+
+    Serenity.recordReportData()
+        .withTitle("PKI Zertifikat")
+        .andContents(response.getBody().toString());
+
+    return response;
   }
 }

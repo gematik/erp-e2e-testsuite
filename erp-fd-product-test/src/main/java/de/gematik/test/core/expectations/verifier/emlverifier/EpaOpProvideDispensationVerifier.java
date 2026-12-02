@@ -29,6 +29,7 @@ import de.gematik.bbriccs.fhir.de.value.TelematikID;
 import de.gematik.test.core.expectations.requirements.EmlAfos;
 import de.gematik.test.core.expectations.requirements.EmlBfd;
 import de.gematik.test.core.expectations.requirements.ErpBfd;
+import de.gematik.test.core.expectations.requirements.RequirementsSet;
 import de.gematik.test.core.expectations.verifier.VerificationStep;
 import de.gematik.test.erezept.eml.fhir.r4.EpaOpProvideDispensation;
 import de.gematik.test.erezept.fhir.profiles.definitions.DgMPStructDef;
@@ -334,6 +335,73 @@ public class EpaOpProvideDispensationVerifier {
     return new VerificationStep.StepBuilder<EpaOpProvideDispensation>(
             ErpBfd.B_FD_1698.getRequirement(),
             format("MedicationIngredientCodingATC sollte als Version {0} enthalten", version))
+        .predicate(predicate)
+        .accept();
+  }
+
+  /**
+   * Specific VerificationStep to check if all contained Medications in the EpaMedication have an
+   * ATC Coding with the given version if there is no contained Medication or no ATC Coding the step
+   * will fail, too.
+   *
+   * @param version
+   * @param req
+   * @return
+   */
+  public static VerificationStep<EpaOpProvideDispensation>
+      emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersion(
+          int version, RequirementsSet req) {
+    Predicate<EpaOpProvideDispensation> predicate =
+        dispensation -> {
+          val atcCodings =
+              dispensation.getEpaMedication().getContainedPharmaceuticalProducts().stream()
+                  .flatMap(med -> med.getAtc().stream())
+                  .toList();
+
+          if (atcCodings.isEmpty()) return false;
+
+          return atcCodings.stream()
+              .allMatch(co -> co.getVersion().map(String.valueOf(version)::equals).orElse(false));
+        };
+
+    return new VerificationStep.StepBuilder<EpaOpProvideDispensation>(
+            req.getRequirement(),
+            format(
+                "Contained Medication.Coding.AtcCoding sollte als Version {0} enthalten", version))
+        .predicate(predicate)
+        .accept();
+  }
+
+  /**
+   * Specific VerificationStep to check if all contained Medications in the EpaMedication have an
+   * ATC Coding with the given version if there is no contained Medication or no ATC Coding the step
+   * will fail, too.
+   *
+   * @param version
+   * @param req
+   * @return
+   */
+  public static VerificationStep<EpaOpProvideDispensation>
+      emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersionInIngredient(
+          int version, RequirementsSet req) {
+    Predicate<EpaOpProvideDispensation> predicate =
+        dispensation -> {
+          val atcCodings =
+              dispensation.getEpaMedication().getContainedPharmaceuticalProducts().stream()
+                  .flatMap(med -> med.getIngredient().stream())
+                  .flatMap(ing -> ing.getItemCodeableConcept().getCoding().stream())
+                  .toList();
+
+          if (atcCodings.isEmpty()) return false;
+
+          return atcCodings.stream()
+              .allMatch(co -> String.valueOf(version).equals(co.getVersion()));
+        };
+
+    return new VerificationStep.StepBuilder<EpaOpProvideDispensation>(
+            req.getRequirement(),
+            format(
+                "Contained Medication.Coding.AtcCoding sollte als Version {0} enthalten", version))
         .predicate(predicate)
         .accept();
   }

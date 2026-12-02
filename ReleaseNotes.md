@@ -1,5 +1,26 @@
 # Release Notes ERP E2E Testsuite
 
+## Release 1.12.0
+
+* erp-fd-product-test:
+    - implement Toggle to setup waiting time for specific Communication Tests
+    - implement Reporter-Task to Print specific Information into Report
+    - implement Verifier to check if contained Medication in Medication (UseCas KPG) has ATC-Coding with specific
+      Version
+    - adapt Constructors Instantiation of "Actions" to InstrumentedBuilder to activate better Reporting in Serenity
+    - add new testcase for eu patch prescription.
+    - add Testcase to verify Equality of DosageDgMP in Dispensation and CarbonCopy for T-Prescriptions
+
+* erp-e2e:
+    - move fdv Steps from Test-Directory to Main-Directory
+
+* erp-eml:
+    - add medicalProduct to EpaFhirFactory to map EpaMedicalProduct Medication as EpaMedication
+
+## Release 1.11.0
+
+    # become burned
+
 ## Release 1.10.0
 
 * erp-fhir:
@@ -18,8 +39,8 @@
 ## Release 1.8.0
 
 * primsys-bbd:
-  - Moved the OCSP URL from ActivateTaskQesIT to the central configuration 
-  - Remove PSP client configuration and related code
+    - Moved the OCSP URL from ActivateTaskQesIT to the central configuration
+    - Remove PSP client configuration and related code
 
 * erp-fhir:
     - add de.gematik.erezept-workflow.r4-1.6.4

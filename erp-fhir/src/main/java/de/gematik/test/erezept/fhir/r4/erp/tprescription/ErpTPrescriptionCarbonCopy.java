@@ -24,6 +24,7 @@ import static de.gematik.test.erezept.fhir.valuesets.eu.EuPartNaming.*;
 
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import de.gematik.bbriccs.fhir.coding.exceptions.MissingFieldException;
+import de.gematik.test.erezept.eml.fhir.r4.EpaMedicationDispense;
 import de.gematik.test.erezept.fhir.r4.ErpFhirResource;
 import de.gematik.test.erezept.fhir.values.PrescriptionId;
 import java.time.ZoneOffset;
@@ -79,6 +80,17 @@ public class ErpTPrescriptionCarbonCopy extends Parameters implements ErpFhirRes
                 () ->
                     new MissingFieldException(
                         this.getClass(), PRESCRIPTION_ID_CAMELCASE.getCode())));
+  }
+
+  public EpaMedicationDispense getMedicationDispense() {
+    return this.getRxDispensationParameter().getPart().stream()
+        .filter(p -> p.getName().equals(DISPENSEINFORMATION.getCode()))
+        .flatMap(
+            part ->
+                part.getPart().stream().filter(pP -> pP.getName().equals(MED_DISPENSE.getCode())))
+        .map(p -> ErpCarbonCopyMediDispense.fromMedDispense(p.getResource()))
+        .findFirst()
+        .orElseThrow(() -> new MissingFieldException(this.getClass(), MED_DISPENSE.getCode()));
   }
 
   private ParametersParameterComponent getRxDispensationParameter() {

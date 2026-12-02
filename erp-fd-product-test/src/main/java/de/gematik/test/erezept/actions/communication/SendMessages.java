@@ -47,6 +47,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -67,7 +68,9 @@ public class SendMessages extends ErpAction<ErxCommunication> {
   public static SendMessages withCommunication(
       ErxCommunication communication,
       List<NamedEnvelope<FuzzingMutator<ErxCommunication>>> fuzzingMutators) {
-    return new SendMessages(communication, fuzzingMutators);
+    return new Instrumented.InstrumentedBuilder<>(
+            SendMessages.class, new Object[] {communication, fuzzingMutators})
+        .newInstance();
   }
 
   @Override

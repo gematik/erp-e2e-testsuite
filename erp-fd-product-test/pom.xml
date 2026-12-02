@@ -7,7 +7,7 @@
     <parent>
         <artifactId>erezept-testsuite</artifactId>
         <groupId>de.gematik.test.erezept</groupId>
-        <version>1.10.0</version>
+        <version>1.12.0</version>
     </parent>
 
     <artifactId>erp-fd-product-test</artifactId>
@@ -111,7 +111,7 @@
         <dependency>
             <groupId>de.gematik.test.erezept</groupId>
             <artifactId>erp-t-rezept</artifactId>
-            <version>1.10.0</version>
+            <version>1.12.0</version>
         </dependency>
         <dependency>
             <groupId>net.serenity-bdd</groupId>
@@ -155,14 +155,8 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>de.gematik.pki</groupId>
-            <artifactId>gemLibPki</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>com.konghq</groupId>
-                    <artifactId>unirest-java</artifactId>
-                </exclusion>
-            </exclusions>
+            <groupId>de.gematik.bbriccs</groupId>
+            <artifactId>gem-tsl-brick</artifactId>
         </dependency>
         <dependency>
             <groupId>de.gematik.bbriccs</groupId>
@@ -201,7 +195,7 @@
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.6.2</version>
+                <version>3.8.0</version>
                 <executions>
                     <execution>
                         <id>add-integration-test-source</id>

@@ -87,13 +87,16 @@ public class UseTheEpaMockClient implements Ability {
       log.debug("Response From FD {}", request.get(0).request().bodyAsString());
       val errorMessage =
           EntryStream.of(validationResults)
-              .map(
-                  entry ->
-                      "Message: "
-                          + entry.getKey()
-                          + "\n "
-                          + Strings.join("\n", entry.getValue().getMessages().toArray()))
-              .joining("\n");
+                  .map(
+                      entry ->
+                          "Message: "
+                              + entry.getKey()
+                              + "\n "
+                              + Strings.join("\n", entry.getValue().getMessages().toArray()))
+                  .joining("\n")
+              + "\nResource:\n"
+              + request.get(0).request().bodyAsString();
+
       throw new FhirValidationException(errorMessage);
     }
     return re.stream().map(content -> epaFhirCodec.decode(asClass, content)).toList();

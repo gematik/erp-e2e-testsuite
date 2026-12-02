@@ -30,6 +30,7 @@ import de.gematik.bbriccs.fhir.de.value.PZN;
 import de.gematik.test.core.annotations.Actor;
 import de.gematik.test.core.annotations.TestcaseId;
 import de.gematik.test.core.expectations.requirements.ErpAfos;
+import de.gematik.test.core.expectations.requirements.ErpBfd;
 import de.gematik.test.eml.tasks.CheckEpaOpProvideDispensation;
 import de.gematik.test.eml.tasks.CheckEpaOpProvidePrescriptionWithTask;
 import de.gematik.test.erezept.ErpTest;
@@ -41,6 +42,7 @@ import de.gematik.test.erezept.actors.PharmacyActor;
 import de.gematik.test.erezept.client.rest.param.IQueryParameter;
 import de.gematik.test.erezept.client.rest.param.SearchPrefix;
 import de.gematik.test.erezept.client.rest.param.SortOrder;
+import de.gematik.test.erezept.eml.fhir.builder.componentbuilder.GemEpaIngredientComponentBuilder;
 import de.gematik.test.erezept.fhir.builder.erp.ErxMedicationDispenseFaker;
 import de.gematik.test.erezept.fhir.builder.erp.GemErpMedicationFaker;
 import de.gematik.test.erezept.fhir.builder.erp.GemOperationInputParameterBuilder;
@@ -51,6 +53,7 @@ import de.gematik.test.erezept.fhir.profiles.version.ErpWorkflowVersion;
 import de.gematik.test.erezept.fhir.profiles.version.KbvItaErpVersion;
 import de.gematik.test.erezept.fhir.profiles.version.KbvItaForVersion;
 import de.gematik.test.erezept.fhir.r4.erp.ErxAcceptBundle;
+import de.gematik.test.erezept.fhir.valuesets.Darreichungsform;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Calendar;
@@ -59,6 +62,7 @@ import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.junit5.SerenityJUnit5Extension;
+import org.hl7.fhir.r4.model.Medication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -422,7 +426,7 @@ class MapDosageInstructionTemporaryIT extends ErpTest {
                 emlMedicationDispenseCodeCodingVersionContains(handedOverYear))));
   }
 
-  @TestcaseId("EML_ADD_VERSION_TO_ATC_CODING_05")
+  @TestcaseId("EML_ADD_VERSION_TO_ATC_CODING_06")
   @Test()
   @DisplayName(
       "Es muss geprüft werden, dass der Fachdienst in der Gem-Medication die ATC-Ingredient Codings"
@@ -521,5 +525,257 @@ class MapDosageInstructionTemporaryIT extends ErpTest {
             List.of(
                 medicationInProvDispensationContainsAtcCodingWithVersion(),
                 emlMedicationIngredientAtcCodingVersionContains(handedOverYear))));
+  }
+
+  @TestcaseId("EML_ADD_VERSION_TO_ATC_CODING_07")
+  @Test()
+  @DisplayName(
+      "Es muss geprüft werden, dass der Fachdienst in der Gem-Medication Kombipackung die"
+          + " ATC-Codings der ContainedMedications mit einer Version korrekt gemappt werden")
+  void submitKombipackungAsMedicationWithAtcWithVersion() {
+    val epaFhirChecker = new GemaTestActor("epaFhirChecker");
+    this.config.equipWithEpaMockClient(epaFhirChecker);
+
+    doc.setVersion(itaForVersion);
+    patient.setVersion(itaForVersion);
+
+    val medication =
+        KbvErpMedicationPZNFaker.builder(itaErpVersion)
+            .withSupplyForm(Darreichungsform.KPG)
+            .withVaccine(false)
+            .fake();
+    val activation =
+        doc.performs(
+                IssuePrescription.forPatient(patient)
+                    .withKbvBundleFrom(
+                        KbvErpBundleFaker.builder(itaErpVersion, itaForVersion)
+                            .withMedication(medication)
+                            .toBuilder()))
+            .getExpectedResponse();
+
+    acceptance = pharmacy.performs(AcceptPrescription.forTheTask(activation)).getExpectedResponse();
+    val task = acceptance.getTask();
+
+    val gemKpgMedication =
+        GemErpMedicationFaker.forKombiPkg(erpWfVersion)
+            .withAtc(ATC.from("123456"))
+            .withIngredientWithContainedAtc(3, 1, ATC.from("123"))
+            .fake();
+    val medDisp =
+        ErxMedicationDispenseFaker.builder(erpWfVersion)
+            .withKvnr(patient.getKvnr())
+            .withPrescriptionId(task.getPrescriptionId())
+            .withMedication(gemKpgMedication)
+            .withPerformer(pharmacy.getTelematikId().getValue())
+            .withDosageInstruction("Dosieranweisung im Textfeld")
+            .withHandedOverDate(new GregorianCalendar(2026, Calendar.AUGUST, 20).getTime())
+            .fake();
+
+    val paramsBuilder =
+        GemOperationInputParameterBuilder.forDispensingPharmaceuticals()
+            .version(erpWfVersion)
+            .with(medDisp, gemKpgMedication);
+    val params = paramsBuilder.build();
+
+    pharmacy
+        .performs(
+            DispensePrescriptionNew.withCredentials(acceptance.getTaskId(), acceptance.getSecret())
+                .withParameters(params))
+        .getExpectedResponse();
+    val closeInteraction =
+        pharmacy.performs(
+            ClosePrescriptionWithoutDispensation.forTheTask(task, task.getSecret().orElseThrow()));
+
+    pharmacy.attemptsTo(
+        Verify.that(closeInteraction).withExpectedType(ErpAfos.A_23384).isCorrect());
+
+    val dispensation =
+        patient.performs(GetMedicationDispense.withQueryParams(searchParams)).getExpectedResponse();
+    epaFhirChecker.attemptsTo(
+        CheckEpaOpProvideDispensation.forDispensationWithAdditionalVerifier(
+            dispensation,
+            pharmacy.getTelematikId(),
+            task.getPrescriptionId(),
+            List.of(
+                medicationInProvDispensationContainsAtcCodingWithVersion(),
+                emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersion(
+                    2026, ErpBfd.B_FD_1754))));
+  }
+
+  @Tag("EmlAddVersionToATCCodingInContainedMedication")
+  @TestcaseId("EML_ADD_VERSION_TO_ATC_CODING_08")
+  @Test()
+  @DisplayName(
+      "Es muss geprüft werden, dass der Fachdienst in der Gem-Medication Kombipackung die"
+          + " ATC-Codings der ContainedMedication Version ergänzt, soweit keine Version in der"
+          + " GemMedication übermittelt wurde")
+  void submitKombipackungWithoutAtcVersionInContainedMedication() {
+    val epaFhirChecker = new GemaTestActor("epaFhirChecker");
+    this.config.equipWithEpaMockClient(epaFhirChecker);
+
+    doc.setVersion(itaForVersion);
+    patient.setVersion(itaForVersion);
+
+    val medication =
+        KbvErpMedicationPZNFaker.builder(itaErpVersion)
+            .withSupplyForm(Darreichungsform.KPG)
+            .withVaccine(false)
+            .fake();
+    val activation =
+        doc.performs(
+                IssuePrescription.forPatient(patient)
+                    .withKbvBundleFrom(
+                        KbvErpBundleFaker.builder(itaErpVersion, itaForVersion)
+                            .withMedication(medication)
+                            .toBuilder()))
+            .getExpectedResponse();
+
+    acceptance = pharmacy.performs(AcceptPrescription.forTheTask(activation)).getExpectedResponse();
+    val task = acceptance.getTask();
+
+    val gemKpgMedication =
+        GemErpMedicationFaker.forKombiPkg(erpWfVersion)
+            .withAtc(ATC.from("123456"))
+            .withIngredientWithContainedAtc(3, 1, ATC.from("123"))
+            .fake();
+
+    gemKpgMedication.getContained().stream()
+        .filter(Medication.class::isInstance)
+        .map(Medication.class::cast)
+        .flatMap(contained -> contained.getCode().getCoding().stream())
+        .forEach(coding -> coding.setVersion(null));
+
+    val medDisp =
+        ErxMedicationDispenseFaker.builder(erpWfVersion)
+            .withKvnr(patient.getKvnr())
+            .withPrescriptionId(task.getPrescriptionId())
+            .withMedication(gemKpgMedication)
+            .withPerformer(pharmacy.getTelematikId().getValue())
+            .withDosageInstruction("Dosieranweisung im Textfeld")
+            .withHandedOverDate(new GregorianCalendar(2026, Calendar.AUGUST, 20).getTime())
+            .fake();
+
+    val paramsBuilder =
+        GemOperationInputParameterBuilder.forDispensingPharmaceuticals()
+            .version(erpWfVersion)
+            .with(medDisp, gemKpgMedication);
+    val params = paramsBuilder.build();
+
+    pharmacy
+        .performs(
+            DispensePrescriptionNew.withCredentials(acceptance.getTaskId(), acceptance.getSecret())
+                .withParameters(params))
+        .getExpectedResponse();
+    val closeInteraction =
+        pharmacy.performs(
+            ClosePrescriptionWithoutDispensation.forTheTask(task, task.getSecret().orElseThrow()));
+
+    pharmacy.attemptsTo(
+        Verify.that(closeInteraction).withExpectedType(ErpAfos.A_23384).isCorrect());
+
+    val dispensation =
+        patient.performs(GetMedicationDispense.withQueryParams(searchParams)).getExpectedResponse();
+    epaFhirChecker.attemptsTo(
+        CheckEpaOpProvideDispensation.forDispensationWithAdditionalVerifier(
+            dispensation,
+            pharmacy.getTelematikId(),
+            task.getPrescriptionId(),
+            List.of(
+                medicationInProvDispensationContainsAtcCodingWithVersion(),
+                emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersion(
+                    2026, ErpBfd.B_FD_1754))));
+  }
+
+  @Tag("EmlAddVersionToATCCodingInContainedMedication")
+  @TestcaseId("EML_ADD_VERSION_TO_ATC_CODING_09")
+  @Test()
+  @DisplayName(
+      "Es muss geprüft werden, dass der Fachdienst in der Gem-Medication Kombipackung die"
+          + " ATC-Codings de Ingredient Objektes der ContainedMedication Version ergänzt, soweit"
+          + " keine Version in der GemMedication übermittelt wurde")
+  void submitKombipackungWithoutAtcVersionInContainedMedicationIngredient() {
+    val epaFhirChecker = new GemaTestActor("epaFhirChecker");
+    this.config.equipWithEpaMockClient(epaFhirChecker);
+
+    doc.setVersion(itaForVersion);
+    patient.setVersion(itaForVersion);
+
+    val medication =
+        KbvErpMedicationPZNFaker.builder(itaErpVersion)
+            .withSupplyForm(Darreichungsform.KPG)
+            .withVaccine(false)
+            .fake();
+    val activation =
+        doc.performs(
+                IssuePrescription.forPatient(patient)
+                    .withKbvBundleFrom(
+                        KbvErpBundleFaker.builder(itaErpVersion, itaForVersion)
+                            .withMedication(medication)
+                            .toBuilder()))
+            .getExpectedResponse();
+
+    acceptance = pharmacy.performs(AcceptPrescription.forTheTask(activation)).getExpectedResponse();
+    val task = acceptance.getTask();
+
+    val gemKpgMedication =
+        GemErpMedicationFaker.forKombiPkg(erpWfVersion)
+            .withAtc(ATC.from("123456"))
+            .withIngredientWithContainedAtc(3, 1, ATC.from("123"))
+            .fake();
+
+    gemKpgMedication.getContained().stream()
+        .filter(Medication.class::isInstance)
+        .map(Medication.class::cast)
+        .peek(
+            m -> {
+              if (!m.hasIngredient()) {
+                m.addIngredient(
+                    GemEpaIngredientComponentBuilder.builder().atc(ATC.from("123")).build());
+              }
+            })
+        .flatMap(m -> m.getIngredient().stream())
+        .filter(Medication.MedicationIngredientComponent::hasItemCodeableConcept)
+        .flatMap(ing -> ing.getItemCodeableConcept().getCoding().stream())
+        .forEach(coding -> coding.setVersion(null));
+
+    val medDisp =
+        ErxMedicationDispenseFaker.builder(erpWfVersion)
+            .withKvnr(patient.getKvnr())
+            .withPrescriptionId(task.getPrescriptionId())
+            .withMedication(gemKpgMedication)
+            .withPerformer(pharmacy.getTelematikId().getValue())
+            .withDosageInstruction("Dosieranweisung im Textfeld")
+            .withHandedOverDate(new GregorianCalendar(2026, Calendar.AUGUST, 20).getTime())
+            .fake();
+
+    val paramsBuilder =
+        GemOperationInputParameterBuilder.forDispensingPharmaceuticals()
+            .version(erpWfVersion)
+            .with(medDisp, gemKpgMedication);
+    val params = paramsBuilder.build();
+
+    pharmacy
+        .performs(
+            DispensePrescriptionNew.withCredentials(acceptance.getTaskId(), acceptance.getSecret())
+                .withParameters(params))
+        .getExpectedResponse();
+    val closeInteraction =
+        pharmacy.performs(
+            ClosePrescriptionWithoutDispensation.forTheTask(task, task.getSecret().orElseThrow()));
+
+    pharmacy.attemptsTo(
+        Verify.that(closeInteraction).withExpectedType(ErpAfos.A_23384).isCorrect());
+
+    val dispensation =
+        patient.performs(GetMedicationDispense.withQueryParams(searchParams)).getExpectedResponse();
+    epaFhirChecker.attemptsTo(
+        CheckEpaOpProvideDispensation.forDispensationWithAdditionalVerifier(
+            dispensation,
+            pharmacy.getTelematikId(),
+            task.getPrescriptionId(),
+            List.of(
+                medicationInProvDispensationContainsAtcCodingWithVersion(),
+                emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersionInIngredient(
+                    2026, ErpBfd.B_FD_1754))));
   }
 }

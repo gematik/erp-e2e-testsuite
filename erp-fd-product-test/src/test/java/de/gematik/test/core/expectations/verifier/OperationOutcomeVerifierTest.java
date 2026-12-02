@@ -22,8 +22,7 @@ package de.gematik.test.core.expectations.verifier;
 
 import static de.gematik.bbriccs.fhir.codec.utils.FhirTestResourceUtil.createOperationOutcome;
 import static de.gematik.test.core.expectations.verifier.OperationOutcomeVerifier.*;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import de.gematik.bbriccs.utils.PrivateConstructorsUtil;
 import de.gematik.test.core.expectations.requirements.CoverageReporter;
@@ -219,10 +218,56 @@ class OperationOutcomeVerifierTest {
   }
 
   @Test
-  void shouldThrowWhileVerifyWithoutDetailsText_oOHasInDetailsTextOneOf() {
+  void shouldThrowWhileVerifyOoHasWhiteSpaceInDetailsText() {
     val oOResource = createOperationOutcome();
-    oOResource.getIssueFirstRep().getDetails().setText(null);
-    val step = hasAnyOfDetailsText(ErpAfos.A_23888, "FHIR-Validation error");
+    oOResource.getIssueFirstRep().getDetails().setText(" Nonsense with starting Whitespace");
+
+    val step = hasNoLeadingOrTrailingWhitespaces();
     assertThrows(AssertionError.class, () -> step.apply(oOResource));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyOoHasWhiteSpaceInDetailsText2() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().getDetails().setText("Nonsense with tailing Whitespace ");
+
+    val step = hasNoLeadingOrTrailingWhitespaces();
+    assertThrows(AssertionError.class, () -> step.apply(oOResource));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyOoHasWhiteSpaceInDiagnosticsText() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().setDiagnostics(" Nonsense with starting Whitespace");
+
+    val step = hasNoLeadingOrTrailingWhitespaces();
+    assertThrows(AssertionError.class, () -> step.apply(oOResource));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyOoHasWhiteSpaceInDiagnosticsText2() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().setDiagnostics("Nonsense with tailing Whitespace ");
+
+    val step = hasNoLeadingOrTrailingWhitespaces();
+    assertThrows(AssertionError.class, () -> step.apply(oOResource));
+  }
+
+  @Test
+  void shouldNotThrowWhileVerifyOoHasWhiteSpaceInDetailsText2() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().getDetails().setText("Nonsense with no tailing Whitespace");
+
+    val step = hasNoLeadingOrTrailingWhitespaces();
+    assertDoesNotThrow(() -> step.apply(oOResource));
+  }
+
+  @Test
+  void shouldNotThrowWhileVerifyOoHasWhiteSpaceInDiagnosticsText() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().setDiagnostics("Nonsense with no starting Whitespace");
+
+    val step = hasNoLeadingOrTrailingWhitespaces();
+    assertDoesNotThrow(() -> step.apply(oOResource));
   }
 }

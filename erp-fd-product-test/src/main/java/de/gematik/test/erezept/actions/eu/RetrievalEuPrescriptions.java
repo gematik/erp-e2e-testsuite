@@ -43,12 +43,13 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-@Slf4j
+// constructor is instrumented instantiated
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class RetrievalEuPrescriptions extends ErpAction<EuPrescriptionBundle> {
 
   private final KVNR kvnr;
@@ -56,7 +57,16 @@ public class RetrievalEuPrescriptions extends ErpAction<EuPrescriptionBundle> {
   private final List<PrescriptionId> prescriptionIds;
   private final List<Consumer<EuGetPrescriptionInput>> manipulator;
 
+  public static RetrievalEuPrescriptionsBuilder forPatient(PatientActor patient) {
+    return forKvnr(patient.getKvnr());
+  }
+
+  public static RetrievalEuPrescriptionsBuilder forKvnr(KVNR kvnr) {
+    return new RetrievalEuPrescriptionsBuilder(kvnr);
+  }
+
   @Override
+  @Step("{0} retrieves EU Prescription for #kvnr with AC #accessCode")
   public ErpInteraction<EuPrescriptionBundle> answeredBy(Actor actor) {
     val baseData = SafeAbility.getAbility(actor, ProvidePharmacyBaseData.class);
 
@@ -75,14 +85,6 @@ public class RetrievalEuPrescriptions extends ErpAction<EuPrescriptionBundle> {
     val command = new EuGetPrescriptionPostCommand(input);
 
     return performCommandAs(command, actor);
-  }
-
-  public static RetrievalEuPrescriptionsBuilder forPatient(PatientActor patient) {
-    return forKvnr(patient.getKvnr());
-  }
-
-  public static RetrievalEuPrescriptionsBuilder forKvnr(KVNR kvnr) {
-    return new RetrievalEuPrescriptionsBuilder(kvnr);
   }
 
   @Setter
@@ -113,7 +115,10 @@ public class RetrievalEuPrescriptions extends ErpAction<EuPrescriptionBundle> {
     }
 
     public RetrievalEuPrescriptions withAccessCode(EuAccessCode accessCode) {
-      return new RetrievalEuPrescriptions(kvnr, accessCode, prescriptionIds, manipulator);
+      return new Instrumented.InstrumentedBuilder<>(
+              RetrievalEuPrescriptions.class,
+              new Object[] {kvnr, accessCode, prescriptionIds, manipulator})
+          .newInstance();
     }
   }
 }

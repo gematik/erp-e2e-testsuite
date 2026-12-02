@@ -30,9 +30,11 @@ import de.gematik.test.erezept.fhir.valuesets.IsoCountryCodeNCPeH;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+// constructor is instrumented instantiated
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class GrantEuAccessPermission extends ErpAction<EuAccessPermission> {
 
   private final EuGrantAccessPostCommand euGrantAccessPostCommand;
@@ -61,11 +63,17 @@ public class GrantEuAccessPermission extends ErpAction<EuAccessPermission> {
     }
 
     public GrantEuAccessPermission forCountry(IsoCountryCodeNCPeH countryCode) {
-      return new GrantEuAccessPermission(new EuGrantAccessPostCommand(accessCode, countryCode));
+      return new Instrumented.InstrumentedBuilder<>(
+              GrantEuAccessPermission.class,
+              new Object[] {new EuGrantAccessPostCommand(accessCode, countryCode)})
+          .newInstance();
     }
 
     public GrantEuAccessPermission withUncheckedAC(EuAccessPermission euAccessPermission) {
-      return new GrantEuAccessPermission(new EuGrantAccessPostCommand(euAccessPermission));
+      return new Instrumented.InstrumentedBuilder<>(
+              GrantEuAccessPermission.class,
+              new Object[] {new EuGrantAccessPostCommand(euAccessPermission)})
+          .newInstance();
     }
   }
 }

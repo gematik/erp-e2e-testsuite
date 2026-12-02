@@ -40,10 +40,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @Slf4j
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+// constructor is instrumented instantiated
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class PutChargeItem extends ErpAction<ErxChargeItem> {
 
   private final DavPkvAbgabedatenBundle davBundle;
@@ -97,7 +99,10 @@ public class PutChargeItem extends ErpAction<ErxChargeItem> {
         davAbgabedatenBundle =
             DavPkvAbgabedatenFaker.builder(referencedChargeItem.getPrescriptionId()).fake();
       }
-      return new PutChargeItem(davAbgabedatenBundle, accessCode, manipulator, referencedChargeItem);
+      return new Instrumented.InstrumentedBuilder<>(
+              PutChargeItem.class,
+              new Object[] {davAbgabedatenBundle, accessCode, manipulator, referencedChargeItem})
+          .newInstance();
     }
 
     public Builder withMutators(

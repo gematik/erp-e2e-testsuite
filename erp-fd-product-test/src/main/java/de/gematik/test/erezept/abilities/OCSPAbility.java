@@ -20,9 +20,7 @@
 
 package de.gematik.test.erezept.abilities;
 
-import static java.text.MessageFormat.format;
-
-import de.gematik.test.erezept.actions.rawhttpactions.pki.OCSPBodyWrapper;
+import de.gematik.bbriccs.pki.OcspBodyWrapper;
 import java.util.Map;
 import kong.unirest.core.HttpResponse;
 import kong.unirest.core.UnirestInstance;
@@ -39,19 +37,18 @@ public class OCSPAbility implements Ability, HasTeardown {
   @Delegate private final UnirestInstance client;
   private final String resourceName;
 
-  public HttpResponse<OCSPBodyWrapper> getOcspResponse(Map<String, Object> query) {
+  public HttpResponse<OcspBodyWrapper> getOcspResponse(Map<String, Object> query) {
     val abilityResponse =
         this.get(resourceName)
             .queryString("issuer-cn", query.get("issuer-cn")) // fixed order for WireMock Unittest
             .queryString("serial-nr", query.get("serial-nr"))
             .asBytes();
-    val response = abilityResponse.map(OCSPBodyWrapper::new);
+    val response = abilityResponse.map(OcspBodyWrapper::new);
     log.info(
-        format(
-            "Send {0} with following responseCode: {1} and responseBody: {2}",
-            response.getRequestSummary().getRawPath(),
-            response.getStatus(),
-            response.getBody().bodyAsString()));
+        "Send {} with following responseCode: {} and responseBody: {}",
+        response.getRequestSummary().getRawPath(),
+        response.getStatus(),
+        response.getBody().bodyAsString());
     return response;
   }
 

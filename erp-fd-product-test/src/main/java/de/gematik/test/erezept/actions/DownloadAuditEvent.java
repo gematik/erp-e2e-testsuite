@@ -30,6 +30,7 @@ import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @Slf4j
@@ -37,7 +38,8 @@ public class DownloadAuditEvent extends ErpAction<ErxAuditEventBundle> {
 
   private final AuditEventGetCommand cmd;
 
-  private DownloadAuditEvent(AuditEventGetCommand command) {
+  // constructor is instrumented instantiated
+  protected DownloadAuditEvent(AuditEventGetCommand command) { // NOSONAR
     this.cmd = command;
   }
 
@@ -62,7 +64,8 @@ public class DownloadAuditEvent extends ErpAction<ErxAuditEventBundle> {
 
   public static DownloadAuditEvent orderByDateDesc() {
     val cmd = new AuditEventGetCommand(new QueryParameter("_sort", "-date"));
-    return new DownloadAuditEvent(cmd);
+    return new Instrumented.InstrumentedBuilder<>(DownloadAuditEvent.class, new Object[] {cmd})
+        .newInstance();
   }
 
   public static DownloadAuditEvent withQueryParams(IQueryParameter... queryParameter) {
@@ -71,6 +74,7 @@ public class DownloadAuditEvent extends ErpAction<ErxAuditEventBundle> {
 
   public static DownloadAuditEvent withQueryParams(List<IQueryParameter> queryParameter) {
     val cmd = new AuditEventGetCommand(queryParameter);
-    return new DownloadAuditEvent(cmd);
+    return new Instrumented.InstrumentedBuilder<>(DownloadAuditEvent.class, new Object[] {cmd})
+        .newInstance();
   }
 }

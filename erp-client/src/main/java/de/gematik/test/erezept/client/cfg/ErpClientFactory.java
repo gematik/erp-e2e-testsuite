@@ -414,7 +414,7 @@ public class ErpClientFactory {
      * If true, the public VAU certificate will be requested via internet route from the FD If
      * false, the VAU certificate will be requested via TI route from the FD.
      */
-    private final boolean preferPublicVauCertificate = true; // NOSONAR
+    private boolean preferPublicVauCertificate = true; // NOSONAR
 
     private X509Certificate vauCertificate;
 
@@ -428,6 +428,18 @@ public class ErpClientFactory {
           .filter(Objects::nonNull)
           .findFirst()
           .ifPresent(this::withVauCertificate);
+    }
+
+    /**
+     * if set to true, the public VAU certificate will be requested via internet route from the FD.
+     * If set to false, the VAU certificate will be requested via TI route from the FD.
+     *
+     * @param preferPublicVauCertificate whether to prefer the public VAU certificate
+     * @return this builder
+     */
+    public FactoryBuilder preferPublicVauCertificate(boolean preferPublicVauCertificate) {
+      this.preferPublicVauCertificate = preferPublicVauCertificate;
+      return this;
     }
 
     public FactoryBuilder withSmartcardArchive(SmartcardArchive sca) {

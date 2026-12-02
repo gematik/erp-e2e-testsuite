@@ -31,9 +31,11 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+// constructor is instrumented instantiated
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class PatchPrescriptionForEuRedemption extends ErpAction<ErxTask> {
 
   private final TaskId taskId;
@@ -50,6 +52,8 @@ public class PatchPrescriptionForEuRedemption extends ErpAction<ErxTask> {
   }
 
   public static PatchPrescriptionForEuRedemption of(TaskId taskId) {
-    return new PatchPrescriptionForEuRedemption(taskId);
+    return new Instrumented.InstrumentedBuilder<>(
+            PatchPrescriptionForEuRedemption.class, new Object[] {taskId})
+        .newInstance();
   }
 }

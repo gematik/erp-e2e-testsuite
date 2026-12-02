@@ -29,12 +29,12 @@ import org.openqa.selenium.By;
 @Getter
 @RequiredArgsConstructor
 public enum MessageScreen implements PageElement {
-  MESSAGES_LIST("Message List", () -> AppiumBy.name("ord_txt_list")),
-  PRESCRIPTION_LIST("Prescription List", () -> AppiumBy.accessibilityId("ord_detail_txt_med_list")),
+  MESSAGES_LIST("Message Item", () -> AppiumBy.accessibilityId("ord_txt_list_item")),
+  PRESCRIPTION_ELEMENT("Prescription Element", () -> AppiumBy.accessibilityId("msg_txt_chips")),
   BACK_TO_MESSAGE_SCREEN(
       "Back to Message Screen from a message", () -> AppiumBy.name("Nachrichten")),
-  E_REZEPT_APP_TEAM_TITLE(
-      "E-Rezept App Team Message Title", () -> AppiumBy.name("E-Rezept App Team")),
+  E_REZEPT_APP_TEAM_MESSAGE(
+      "E-Rezept App Team Message Title", () -> AppiumBy.name("Ihr E-Rezept App Team")),
   SHOW_CHARGE_ITEM_BUTTON("Show Charge Item", () -> AppiumBy.name("Apothekenrechnung anzeigen"));
 
   private final String elementName;

@@ -73,7 +73,7 @@ class VerifyRwaHttpTest {
             .willReturn(
                 aResponse().withHeader("1", "2").withBody("123456_TestBody").withStatus(200)));
 
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
 
     actor.attemptsTo(
         VerifyRawHttp.that(response, String.class)
@@ -90,7 +90,7 @@ class VerifyRwaHttpTest {
         get(urlEqualTo("/OCSPList"))
             .willReturn(aResponse().withBody("123456TestBody").withStatus(200)));
 
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
 
     actor.attemptsTo(
         VerifyRawHttp.that(response, String.class)

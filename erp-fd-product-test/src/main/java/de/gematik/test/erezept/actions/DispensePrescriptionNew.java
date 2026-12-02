@@ -30,25 +30,26 @@ import de.gematik.test.erezept.fhir.values.TaskId;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.function.Consumer;
-import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@RequiredArgsConstructor
 public class DispensePrescriptionNew extends ErpAction<EmptyResource> {
 
-  private final DispensePrescriptionCommand dispensePrescriptionAsBundleCommandNew;
+  private final DispensePrescriptionCommand dispensePrescriptionCommand;
 
   public static Builder withCredentials(TaskId taskId, Secret secret) {
     return new Builder(taskId, secret);
   }
 
   @Override
-  @Step("{0} dispensiert ein E-Rezept mit #taskId und #accessCode ohne close")
+  @Step("{0} dispensiert ein E-Rezept ohne close")
   public ErpInteraction<EmptyResource> answeredBy(Actor actor) {
-    return this.performCommandAs(dispensePrescriptionAsBundleCommandNew, actor);
+    return this.performCommandAs(dispensePrescriptionCommand, actor);
   }
 
   @AllArgsConstructor
@@ -59,7 +60,9 @@ public class DispensePrescriptionNew extends ErpAction<EmptyResource> {
 
     public DispensePrescriptionNew withParameters(GemDispenseOperationParameters params) {
       val cmd = new DispensePrescriptionCommand(taskId, secret, params);
-      return new DispensePrescriptionNew(cmd);
+      return new Instrumented.InstrumentedBuilder<>(
+              DispensePrescriptionNew.class, new Object[] {cmd})
+          .newInstance();
     }
   }
 }

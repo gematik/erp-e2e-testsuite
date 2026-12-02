@@ -31,6 +31,7 @@ import javax.annotation.Nullable;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @AllArgsConstructor
@@ -79,7 +80,9 @@ public class GrantConsent extends ErpAction<ErxConsent> {
     }
 
     public GrantConsent withConsent(ErxConsent consent) {
-      return new GrantConsent(consent, kvnr, ensureConsentIsUnset);
+      return new Instrumented.InstrumentedBuilder<>(
+              GrantConsent.class, new Object[] {consent, kvnr, ensureConsentIsUnset})
+          .newInstance();
     }
 
     public GrantConsentBuilder ensureConsentIsUnset(boolean ensureConsentIsUnset) {

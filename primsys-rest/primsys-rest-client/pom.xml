@@ -6,7 +6,7 @@
     <parent>
         <groupId>de.gematik.test.erezept</groupId>
         <artifactId>primsys-rest</artifactId>
-        <version>1.10.0</version>
+        <version>1.12.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -20,7 +20,7 @@
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <version.ktor>3.6.0</version.ktor>
+        <version.ktor>3.6.1</version.ktor>
     </properties>
 
     <dependencies>
@@ -72,7 +72,7 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-core</artifactId>
-            <version>2.22.4</version>
+            <version>2.23.0</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -93,7 +93,7 @@
                         <goals>
                             <goal>compile</goal>
                         </goals>
-                      <configuration/>
+                        <configuration/>
                     </execution>
                     <execution>
                         <id>test-compile</id>
@@ -102,22 +102,22 @@
                         </goals>
                     </execution>
                 </executions>
-              <dependencies>
-                <dependency>
-                  <groupId>org.jetbrains.kotlin</groupId>
-                  <artifactId>kotlin-maven-lombok</artifactId>
-                  <version>${kotlin.version}</version>
-                </dependency>
-              </dependencies>
-              <configuration>
-                <jvmTarget>${version.java}</jvmTarget>
-                <compilerPlugins>
-                  <plugin>lombok</plugin>
-                </compilerPlugins>
-                <pluginOptions>
-                  <option>lombok:config=${project.basedir}/../../lombok.config</option>
-                </pluginOptions>
-              </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.jetbrains.kotlin</groupId>
+                        <artifactId>kotlin-maven-lombok</artifactId>
+                        <version>${kotlin.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <jvmTarget>${version.java}</jvmTarget>
+                    <compilerPlugins>
+                        <plugin>lombok</plugin>
+                    </compilerPlugins>
+                    <pluginOptions>
+                        <option>lombok:config=${project.basedir}/../../lombok.config</option>
+                    </pluginOptions>
+                </configuration>
             </plugin>
 
             <!-- a javadoc-JAR is required to publish on Maven Central -->

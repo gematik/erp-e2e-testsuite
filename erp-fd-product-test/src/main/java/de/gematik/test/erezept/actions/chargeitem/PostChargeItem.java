@@ -46,11 +46,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import org.hl7.fhir.r4.model.ChargeItem;
 
 @Slf4j
-@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+// constructor is instrumented instantiated
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public class PostChargeItem extends ErpAction<ErxChargeItem> {
 
   private final PatientActor patientActor;
@@ -115,8 +117,17 @@ public class PostChargeItem extends ErpAction<ErxChargeItem> {
     public PostChargeItem withCustomValue(
         PrescriptionId prescriptionId, Secret secret, String kbvBundleReference) {
       Objects.requireNonNull(davAbgabedatenBundle, "davAbgabedatenBundle -> is missing !!!");
-      return new PostChargeItem(
-          patient, davAbgabedatenBundle, prescriptionId, secret, kbvBundleReference, manipulator);
+      return new Instrumented.InstrumentedBuilder<>(
+              PostChargeItem.class,
+              new Object[] {
+                patient,
+                davAbgabedatenBundle,
+                prescriptionId,
+                secret,
+                kbvBundleReference,
+                manipulator
+              })
+          .newInstance();
     }
 
     public Builder withCustomStructureAndVersion(

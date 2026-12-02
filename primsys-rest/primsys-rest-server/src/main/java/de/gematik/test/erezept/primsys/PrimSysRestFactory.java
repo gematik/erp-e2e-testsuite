@@ -115,7 +115,10 @@ public class PrimSysRestFactory extends ConfiguredFactory {
   public static PrimSysRestFactory fromDto(PrimsysConfigurationDto dto, SmartcardArchive sca) {
     val activeEnv = getConfig(dto.getActiveEnvironment(), dto.getEnvironments());
     val erpClientFactory =
-        ErpClientFactory.forEnvironment(activeEnv).withSmartcardArchive(sca).build();
+        ErpClientFactory.forEnvironment(activeEnv)
+            .preferPublicVauCertificate(false)
+            .withSmartcardArchive(sca)
+            .build();
     return from(dto, erpClientFactory);
   }
 

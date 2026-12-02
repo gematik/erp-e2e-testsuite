@@ -20,9 +20,9 @@
 
 package de.gematik.test.core.expectations.verifier.pki;
 
+import de.gematik.bbriccs.pki.TslListWrapper;
 import de.gematik.test.core.expectations.requirements.PKIRequirements;
 import de.gematik.test.core.expectations.verifier.VerificationStep;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.TslListWrapper;
 import java.util.function.Predicate;
 import lombok.val;
 

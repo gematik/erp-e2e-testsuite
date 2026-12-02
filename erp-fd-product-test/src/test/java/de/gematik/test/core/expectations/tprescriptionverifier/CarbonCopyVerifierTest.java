@@ -21,9 +21,8 @@
 package de.gematik.test.core.expectations.tprescriptionverifier;
 
 import static de.gematik.test.core.expectations.verifier.tprescriptionverifier.CarbonCopyVerifier.*;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static de.gematik.test.erezept.fhir.valuesets.eu.EuPartNaming.*;
+import static org.junit.jupiter.api.Assertions.*;
 
 import de.gematik.bbriccs.fhir.de.value.KVNR;
 import de.gematik.bbriccs.fhir.de.value.PZN;
@@ -31,12 +30,18 @@ import de.gematik.bbriccs.fhir.de.value.TelematikID;
 import de.gematik.bbriccs.rest.headers.HttpHeader;
 import de.gematik.bbriccs.utils.ResourceLoader;
 import de.gematik.test.core.expectations.requirements.CoverageReporter;
+import de.gematik.test.core.expectations.requirements.ErpAfos;
 import de.gematik.test.core.expectations.verifier.tprescriptionverifier.CarbonCopyVerifier;
 import de.gematik.test.erezept.actions.trezept.VerifyTRegisterCarbonCopy;
+import de.gematik.test.erezept.eml.fhir.builder.componentbuilder.dgmp.DosageDgMPBuilder;
+import de.gematik.test.erezept.eml.fhir.builder.componentbuilder.dgmp.TimingBuilder;
+import de.gematik.test.erezept.eml.fhir.r4.dgmp.DosageDgMP;
+import de.gematik.test.erezept.eml.fhir.valuesets.BmpDosiereinheit;
 import de.gematik.test.erezept.fhir.builder.erp.ErxMedicationDispenseBuilder;
 import de.gematik.test.erezept.fhir.builder.erp.GemErpMedicationFaker;
 import de.gematik.test.erezept.fhir.profiles.version.ErpWorkflowVersion;
 import de.gematik.test.erezept.fhir.r4.erp.ErxMedicationDispense;
+import de.gematik.test.erezept.fhir.r4.erp.ErxMedicationDispenseBundle;
 import de.gematik.test.erezept.fhir.r4.erp.GemErpMedication;
 import de.gematik.test.erezept.fhir.r4.erp.tprescription.ErpTPrescriptionCarbonCopy;
 import de.gematik.test.erezept.fhir.testutil.ErpFhirParsingTest;
@@ -48,12 +53,14 @@ import java.util.Date;
 import java.util.List;
 import lombok.val;
 import org.apache.commons.lang3.tuple.Pair;
+import org.hl7.fhir.r4.model.MedicationDispense;
+import org.hl7.fhir.r4.model.Timing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class CarbonCopyVerifierTest extends ErpFhirParsingTest {
 
-  private static ErpTPrescriptionCarbonCopy erpTPrescriptionCarbonCopy =
+  private static final ErpTPrescriptionCarbonCopy ERP_T_PRESCRIPTION_CARBON_COPY =
       parser.decode(
           ErpTPrescriptionCarbonCopy.class,
           ResourceLoader.readFileFromResource("TPrescription/Parameters-TRP-Carbon-Copy.json"));
@@ -109,79 +116,156 @@ class CarbonCopyVerifierTest extends ErpFhirParsingTest {
   @Test
   void shouldVerifyPznCorrect() {
     val step = checkPznFromGemMedication(correctMedicationDispenseBundle);
-    assertDoesNotThrow(() -> step.apply(erpTPrescriptionCarbonCopy));
+    assertDoesNotThrow(() -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldThrowWhileVerifiingPzn() {
     val step = checkPznFromGemMedication(incorrectMedicationDispenseBundle);
-    assertThrows(AssertionError.class, () -> step.apply(erpTPrescriptionCarbonCopy));
+    assertThrows(AssertionError.class, () -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldVerifyMedicationNameCorrect() {
     val step = checkMedicationName(correctMedicationDispenseBundle);
-    assertDoesNotThrow(() -> step.apply(erpTPrescriptionCarbonCopy));
+    assertDoesNotThrow(() -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldThrowWhileVerifyMedicationName() {
     val step = checkMedicationName(incorrectMedicationDispenseBundle);
-    assertThrows(AssertionError.class, () -> step.apply(erpTPrescriptionCarbonCopy));
+    assertThrows(AssertionError.class, () -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldVerifyPrescriptionIdCorrect() {
     val step = checkPrescriptionId(correctMedicationDispenseBundle);
-    assertDoesNotThrow(() -> step.apply(erpTPrescriptionCarbonCopy));
+    assertDoesNotThrow(() -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldThrowWhileVerifyPrescriptionId() {
     val step = checkPrescriptionId(incorrectMedicationDispenseBundle);
-    assertThrows(AssertionError.class, () -> step.apply(erpTPrescriptionCarbonCopy));
+    assertThrows(AssertionError.class, () -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldVerifyDarreichungsformInPrescriptionCorrect() {
     val step = checkDarreichungsformInPrescription(correctMedicationDispenseBundle);
-    assertDoesNotThrow(() -> step.apply(erpTPrescriptionCarbonCopy));
+    assertDoesNotThrow(() -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldThrowWhileVerifyDarreichungsformInPrescription() {
     val step = checkDarreichungsformInPrescription(incorrectMedicationDispenseBundle);
-    assertThrows(AssertionError.class, () -> step.apply(erpTPrescriptionCarbonCopy));
+    assertThrows(AssertionError.class, () -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldVerifyDarreichungsformInDispensationCorrect() {
     val step = checkDarreichungsformInDispensation(correctMedicationDispenseBundle);
-    assertDoesNotThrow(() -> step.apply(erpTPrescriptionCarbonCopy));
+    assertDoesNotThrow(() -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
   void shouldThrowWhileVerifyDarreichungsformInDispensation() {
     val step = checkDarreichungsformInDispensation(incorrectMedicationDispenseBundle);
-    assertThrows(AssertionError.class, () -> step.apply(erpTPrescriptionCarbonCopy));
+    assertThrows(AssertionError.class, () -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
   }
 
   @Test
-  void shouldVerifyPresenceOfAccessToken() {
-    val request = new TRegisterMockDownloadRequest("166.000.000.000.973.21");
-    request.headers().add(new HttpHeader("Authorization", "Bearer AccessToken"));
+  void shouldCompareDosageDgMPsWhenBothHaveNoDosages() {
+    val bundle = toBundle(correctMedicationDispenseBundle.get(0).getLeft());
+    val step = compareDosageDgMPsInDispAndCarbCopy(ErpAfos.A_27827, bundle);
+    assertDoesNotThrow(() -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
+  }
 
-    val log =
-        new TRegisterLog(
-            System.currentTimeMillis(),
-            "91d74726-8184-45e5-9c9c-aec1b8fa1ec4",
-            "166.000.000.000.973.21",
-            request);
+  @Test
+  void shouldCompareDosageDgMPsWhenBothHaveSameDosage() {
+    val dosage = buildDosage(2, 1);
+    val dispense = buildDispenseWithDosage(dosage);
+    val carbonCopy = carbonCopyWithDosage(buildDosage(2, 1));
 
-    val logs = List.of(log);
-    val step = CarbonCopyVerifier.checkPresenceAccessToken();
+    val step = compareDosageDgMPsInDispAndCarbCopy(ErpAfos.A_27827, toBundle(dispense));
+    assertDoesNotThrow(() -> step.apply(carbonCopy));
+  }
 
-    assertDoesNotThrow(() -> step.apply(logs));
+  @Test
+  void shouldThrowWhileCompareDosageDgMPsWhenCarbonCopyHasNoDosage() {
+    val dispense = buildDispenseWithDosage(buildDosage(2, 1));
+
+    val step = compareDosageDgMPsInDispAndCarbCopy(ErpAfos.A_27827, toBundle(dispense));
+    assertThrows(AssertionError.class, () -> step.apply(ERP_T_PRESCRIPTION_CARBON_COPY));
+  }
+
+  @Test
+  void shouldThrowWhileCompareDosageDgMPsWhenDosagesDiffer() {
+    val dispense = buildDispenseWithDosage(buildDosage(2, 1));
+    val carbonCopy = carbonCopyWithDosage(buildDosage(5, 3));
+
+    val step = compareDosageDgMPsInDispAndCarbCopy(ErpAfos.A_27827, toBundle(dispense));
+    assertThrows(AssertionError.class, () -> step.apply(carbonCopy));
+  }
+
+  @Test
+  void shouldThrowWhileCompareDosageDgMPsWithEmptyBundle() {
+    val emptyBundle = new ErxMedicationDispenseBundle();
+    assertThrows(
+        AssertionError.class,
+        () -> compareDosageDgMPsInDispAndCarbCopy(ErpAfos.A_27827, emptyBundle));
+  }
+
+  private static ErxMedicationDispenseBundle toBundle(ErxMedicationDispense dispense) {
+    val bundle = new ErxMedicationDispenseBundle();
+    bundle.addEntry().setResource(dispense);
+    return bundle;
+  }
+
+  private static DosageDgMP buildDosage(int dose, int frequency) {
+    return DosageDgMPBuilder.dosageBuilder(dose, BmpDosiereinheit.MG)
+        .timing(
+            TimingBuilder.forRepeatComp()
+                .frequency(frequency)
+                .period(1, Timing.UnitsOfTime.D)
+                .build())
+        .build();
+  }
+
+  private ErxMedicationDispense buildDispenseWithDosage(DosageDgMP dosage) {
+    val medication = correctMedicationDispenseBundle.get(0).getRight();
+    return ErxMedicationDispenseBuilder.forKvnr(KVNR.from(""))
+        .version(ErpWorkflowVersion.V1_6)
+        .performerId(TelematikID.random())
+        .prescriptionId(PrescriptionId.from("166.100.000.000.001.39"))
+        .status("completed")
+        .whenPrepared(new Date())
+        .whenHandedOver(new Date())
+        .batch("123456", new Date())
+        .wasSubstituted(true)
+        .medication(medication)
+        .dgmp(dosage)
+        .build();
+  }
+
+  private static ErpTPrescriptionCarbonCopy carbonCopyWithDosage(DosageDgMP dosage) {
+    val carbonCopy =
+        parser.decode(
+            ErpTPrescriptionCarbonCopy.class,
+            ResourceLoader.readFileFromResource("TPrescription/Parameters-TRP-Carbon-Copy.json"));
+    val medicationDispense =
+        carbonCopy.getParameter().stream()
+            .filter(p -> p.getName().equals(RX_DISPENSATION.getCode()))
+            .flatMap(p -> p.getPart().stream())
+            .filter(p -> p.getName().equals(DISPENSEINFORMATION.getCode()))
+            .flatMap(p -> p.getPart().stream())
+            .filter(p -> p.getName().equals(MED_DISPENSE.getCode()))
+            .map(p -> (MedicationDispense) p.getResource())
+            .findFirst()
+            .orElseThrow();
+    // getMedicationDispense() liefert eine Kopie, daher wird die Ressource im Part direkt
+    // verändert
+    medicationDispense.addDosageInstruction(dosage);
+    return carbonCopy;
   }
 
   @Test
@@ -208,7 +292,7 @@ class CarbonCopyVerifierTest extends ErpFhirParsingTest {
 
     var verifier =
         VerifyTRegisterCarbonCopy.from(
-            logs, PrescriptionId.from("166.000.000.000.973.21"), null, null);
+            logs, PrescriptionId.from("166.000.000.000.973.21"), null, false);
 
     assertDoesNotThrow(verifier::checkAccessToken);
   }

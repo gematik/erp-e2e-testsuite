@@ -66,7 +66,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 @Slf4j
 @ExtendWith(SerenityJUnit5Extension.class)
 @DisplayName("Provide Teratogenic Prescription with Consent Test")
-@Tag("ProvideEmlPrescriptionAsTPrescription")
+@Tag("TRezept")
 @Tag("EpaEml")
 public class ProvideTPrescriptionWithConsentIT extends ErpTest {
 

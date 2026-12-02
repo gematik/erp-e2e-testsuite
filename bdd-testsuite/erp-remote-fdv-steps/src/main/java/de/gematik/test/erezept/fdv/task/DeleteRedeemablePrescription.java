@@ -20,7 +20,8 @@
 
 package de.gematik.test.erezept.fdv.task;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.gematik.erezept.remotefdv.api.model.Prescription;
 import de.gematik.test.erezept.common.screenplay.abilities.ManageDataMatrixCodes;

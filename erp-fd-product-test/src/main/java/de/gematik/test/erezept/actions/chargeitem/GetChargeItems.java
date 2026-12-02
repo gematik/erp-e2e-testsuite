@@ -27,6 +27,7 @@ import de.gematik.test.erezept.fhir.r4.erp.ErxChargeItemSet;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @Slf4j
@@ -36,7 +37,9 @@ public class GetChargeItems extends ErpAction<ErxChargeItemSet> {
   private final ChargeItemGetCommand chargeItemGetCommand;
 
   public static GetChargeItems fromServerWith(ChargeItemGetCommand chargeItemGetCommand) {
-    return new GetChargeItems(chargeItemGetCommand);
+    return new Instrumented.InstrumentedBuilder<>(
+            GetChargeItems.class, new Object[] {chargeItemGetCommand})
+        .newInstance();
   }
 
   @Override

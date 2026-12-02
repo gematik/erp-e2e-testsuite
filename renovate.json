@@ -4,6 +4,7 @@
   "ignorePaths": [
     "**/fhir/profiles/**"
   ],
+  "ignoreDeps": ["org.apache.maven.plugins:maven-failsafe-plugin"],
   "labels": ["dependencies"],
   "packageRules": [
     {

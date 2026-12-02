@@ -39,6 +39,7 @@ import de.gematik.idp.client.IdpTokenResult;
 import de.gematik.idp.token.JsonWebToken;
 import de.gematik.test.core.StopwatchProvider;
 import de.gematik.test.erezept.abilities.*;
+import de.gematik.test.erezept.actions.rawhttpactions.Jackson3ObjectMapper;
 import de.gematik.test.erezept.actors.DoctorActor;
 import de.gematik.test.erezept.actors.ErpActor;
 import de.gematik.test.erezept.actors.PharmacyActor;
@@ -64,7 +65,6 @@ import java.util.Optional;
 import java.util.function.UnaryOperator;
 import javax.annotation.Nullable;
 import kong.unirest.core.Unirest;
-import kong.unirest.jackson.JacksonObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Delegate;
@@ -321,7 +321,7 @@ public class ErpFdTestsuiteFactory extends ConfiguredFactory {
 
   public <A extends Actor> void equipWithRawHttp(A actor) {
     val client = Unirest.spawnInstance();
-    client.config().setObjectMapper(new JacksonObjectMapper());
+    client.config().setObjectMapper(new Jackson3ObjectMapper());
     BackendRouteConfiguration envConfig;
     if (actor instanceof PharmacyActor || actor instanceof DoctorActor) {
       envConfig = this.getActiveEnvironment().getTi();
@@ -339,7 +339,7 @@ public class ErpFdTestsuiteFactory extends ConfiguredFactory {
 
   public <A extends Actor> void equipForOCSP(A actor) {
     val client = Unirest.spawnInstance();
-    client.config().setObjectMapper(new JacksonObjectMapper());
+    client.config().setObjectMapper(new Jackson3ObjectMapper());
     BackendRouteConfiguration envConfig;
     if (actor instanceof PharmacyActor || actor instanceof DoctorActor) {
       envConfig = this.getActiveEnvironment().getTi();
@@ -357,7 +357,7 @@ public class ErpFdTestsuiteFactory extends ConfiguredFactory {
 
   public <A extends Actor> void equipForTslDownload(A actor) {
     val client = Unirest.spawnInstance();
-    client.config().setObjectMapper(new JacksonObjectMapper());
+    client.config().setObjectMapper(new Jackson3ObjectMapper());
     BackendRouteConfiguration envConfig;
     if (actor instanceof PharmacyActor || actor instanceof DoctorActor) {
       envConfig = this.getActiveEnvironment().getTi();
@@ -375,7 +375,7 @@ public class ErpFdTestsuiteFactory extends ConfiguredFactory {
             yield "/ECC-RSA_TSL-ref.xml";
         };
     client.config().defaultBaseUrl(envConfig.getTslBaseUrl());
-    val tslAbility = new TSLAbility(client, r);
+    val tslAbility = new TslAbility(client, r);
     actor.can(tslAbility);
   }
 

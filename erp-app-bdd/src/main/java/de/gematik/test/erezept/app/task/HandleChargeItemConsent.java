@@ -31,12 +31,10 @@ import de.gematik.test.erezept.app.mobile.elements.*;
 import de.gematik.test.erezept.common.screenplay.task.BillingInformationConsent;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
 
-@Slf4j
 @RequiredArgsConstructor
 public class HandleChargeItemConsent implements Task {
 
@@ -46,24 +44,23 @@ public class HandleChargeItemConsent implements Task {
   public <T extends Actor> void performAs(T actor) {
     val app = SafeAbility.getAbilityThatExtends(actor, UseTheApp.class);
 
+    // Navigate to the charge item screens
+    app.tap(BottomNav.SETTINGS_BUTTON);
+    app.tap(ProfileSelectorElement.forActor(actor).fromSettingsMenu());
+    app.swipeIntoView(SwipeDirection.UP, Profile.CHARGE_ITEM_BUTTON);
+    app.tap(Profile.CHARGE_ITEM_BUTTON);
+
     if (consentAction.equals(GRANT)) {
-      app.tap(BottomNav.SETTINGS_BUTTON);
-      app.tap(ProfileSelectorElement.forActor(actor).fromSettingsMenu());
-      app.swipeIntoView(SwipeDirection.UP, Profile.CHARGE_ITEM_BUTTON);
-      app.tap(Profile.CHARGE_ITEM_BUTTON);
       app.tap(ChargeItemScreen.CONFIRM_GRANT_CONSENT_BUTTON);
-      navigateBackToMainScreen(app);
     } else if (consentAction.equals(REVOKE)) {
       app.tap(ChargeItemScreen.THREE_DOT_MENU_BUTTON);
       app.tap(ChargeItemScreen.REVOKE_CONSENT_MENU_ENTRY_BUTTON);
       app.tap(ChargeItemScreen.CONFIRM_REVOKE_CONSENT_BUTTON);
-      navigateBackToMainScreen(app);
     } else {
       fail(format("Invalid consentAction %s. It has to be either GRANT or REVOKE.", consentAction));
     }
-  }
 
-  private void navigateBackToMainScreen(UseTheApp<?> app) {
+    // Navigate back to the main screen
     app.tap(ChargeItemScreen.LEAVE_BUTTON);
     app.tap(Profile.LEAVE_BUTTON);
     app.tap(BottomNav.PRESCRIPTION_BUTTON);

@@ -20,12 +20,16 @@
 
 package de.gematik.test.erezept.actions.rawhttpactions;
 
-import de.gematik.test.erezept.abilities.TSLAbility;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.TslListWrapper;
+import static de.gematik.test.erezept.actions.rawhttpactions.UnirestUtil.serializeResponse;
+
+import de.gematik.bbriccs.pki.TslListWrapper;
+import de.gematik.test.erezept.abilities.TslAbility;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import kong.unirest.core.HttpResponse;
 import lombok.AllArgsConstructor;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.Serenity;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Question;
 
@@ -37,8 +41,14 @@ public class GetTslList implements Question<HttpResponse<TslListWrapper>> {
   }
 
   @Override
+  @Step("{0} ruft vom Backend die TSL Zertifikate ab")
   public HttpResponse<TslListWrapper> answeredBy(Actor actor) {
-    val httpClient = SafeAbility.getAbility(actor, TSLAbility.class);
-    return httpClient.getTSLCertificate();
+    val ability = SafeAbility.getAbility(actor, TslAbility.class);
+    val response = ability.getTSLCertificate();
+
+    val responseString = serializeResponse(response);
+    Serenity.recordReportData().withTitle("Response").andContents(responseString);
+
+    return response;
   }
 }

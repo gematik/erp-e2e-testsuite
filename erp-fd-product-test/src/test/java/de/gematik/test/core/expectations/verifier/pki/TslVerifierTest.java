@@ -22,16 +22,16 @@ package de.gematik.test.core.expectations.verifier.pki;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import de.gematik.bbriccs.pki.TslListWrapper;
 import de.gematik.bbriccs.utils.PrivateConstructorsUtil;
 import de.gematik.bbriccs.utils.ResourceLoader;
 import de.gematik.pki.gemlibpki.commons.tsl.TslConverter;
 import de.gematik.test.core.expectations.requirements.CoverageReporter;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.TslListWrapper;
 import lombok.SneakyThrows;
 import lombok.val;
 import org.junit.jupiter.api.*;
 
-class TSLVerifierTest {
+class TslVerifierTest {
 
   private static final String CORRECT_CERT_BODY_PATH = "tslexamples/ECC_RSA_TSLCerts.txt";
   private static final String MANIPULATED_CERT_BODY_PATH =

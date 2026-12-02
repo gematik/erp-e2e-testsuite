@@ -52,11 +52,14 @@ import de.gematik.test.erezept.fhir.r4.erp.ErxReceipt;
 import de.gematik.test.erezept.fhir.r4.erp.ErxTask;
 import de.gematik.test.erezept.fhir.values.json.CommunicationDisReqMessage;
 import de.gematik.test.erezept.fhir.values.json.CommunicationReplyMessage;
+import de.gematik.test.erezept.tasks.WaitAMoment;
+import de.gematik.test.erezept.toggle.CommunicationWaitToggle;
 import java.time.LocalDate;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
-import lombok.extern.slf4j.Slf4j;
+import java.util.concurrent.TimeUnit;
+import lombok.SneakyThrows;
 import lombok.val;
 import net.serenitybdd.junit5.SerenityJUnit5Extension;
 import org.junit.jupiter.api.DisplayName;
@@ -65,13 +68,14 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @net.jcip.annotations.NotThreadSafe
-@Slf4j
 @ExtendWith(SerenityJUnit5Extension.class)
 @DisplayName("Paging Tests")
 @Tag("Paging")
 @Tag("CommunicationV3")
 @SuppressWarnings("java:S8692")
 class PagingUserJourneyIT extends ErpTest {
+
+  private static final Integer WAITING_TIME = featureConf.getToggle(new CommunicationWaitToggle());
 
   @Actor(name = "Adelheid Ulmenwald")
   private DoctorActor doctor;
@@ -128,6 +132,7 @@ class PagingUserJourneyIT extends ErpTest {
     }
   }
 
+  @SneakyThrows
   @TestcaseId("ERP_TASK_PAGING_01")
   @RepeatedTest(1)
   @DisplayName(
@@ -236,6 +241,13 @@ class PagingUserJourneyIT extends ErpTest {
       sendMultipleDispenseRequestsAndCount(task, 2);
       sendMultipleReplyAndCount(task, 2);
     }
+
+    // make sure, Backend had enough time to persist all massages
+    patient.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
 
     val firstComCall =
         patient.performs(

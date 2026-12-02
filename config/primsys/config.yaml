@@ -222,7 +222,7 @@ environments:
       logRetrieveInterval: 10000
       maxWait: 360000
     tRegisterMockClient:
-      tRegisterMockUrl: https://t-register.test.gematik.solutions
+      tRegisterMockUrl: https://t-register.dev.gematik.solutions
 
   - name: RU
     ti:
@@ -285,8 +285,6 @@ environments:
       epaMockApiKey: DUMMY VALUE
       logRetrieveInterval: 10000
       maxWait: 360000
-    tRegisterMockClient:
-      tRegisterMockUrl: https://t-register.dev.gematik.solutions:443
 
 konnektors:
   - name: "Soft-Konn"

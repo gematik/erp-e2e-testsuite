@@ -25,6 +25,8 @@ import de.gematik.test.erezept.actions.ErpAction;
 import de.gematik.test.erezept.client.usecases.CommunicationGetByIdCommand;
 import de.gematik.test.erezept.fhir.r4.erp.ErxCommunication;
 import lombok.RequiredArgsConstructor;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -41,10 +43,13 @@ public class GetMessage extends ErpAction<ErxCommunication> {
   }
 
   public static GetMessage byId(CommunicationGetByIdCommand communicationGetCommand) {
-    return new GetMessage(communicationGetCommand);
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMessage.class, new Object[] {communicationGetCommand})
+        .newInstance();
   }
 
   @Override
+  @Step("{0} fragt eine Communication am FD ab")
   public ErpInteraction<ErxCommunication> answeredBy(Actor actor) {
     return performCommandAs(communicationGetByIdCommand, actor);
   }

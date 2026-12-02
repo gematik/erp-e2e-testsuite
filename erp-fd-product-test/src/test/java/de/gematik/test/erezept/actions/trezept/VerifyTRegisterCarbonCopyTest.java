@@ -32,7 +32,7 @@ import de.gematik.bbriccs.rest.HttpRequestMethod;
 import de.gematik.bbriccs.rest.headers.HttpHeader;
 import de.gematik.bbriccs.utils.ResourceLoader;
 import de.gematik.test.core.expectations.requirements.CoverageReporter;
-import de.gematik.test.erezept.common.screenplay.abilities.UseTheErpClient;
+import de.gematik.test.erezept.abilities.UseTheTRegisterMockClient;
 import de.gematik.test.erezept.fhir.builder.erp.ErxMedicationDispenseBuilder;
 import de.gematik.test.erezept.fhir.builder.erp.GemErpMedicationFaker;
 import de.gematik.test.erezept.fhir.profiles.version.ErpWorkflowVersion;
@@ -43,6 +43,7 @@ import de.gematik.test.erezept.fhir.testutil.ErpFhirParsingTest;
 import de.gematik.test.erezept.fhir.values.PrescriptionId;
 import de.gematik.test.erezept.fhir.valuesets.Darreichungsform;
 import de.gematik.test.erezept.trezept.TRegisterLog;
+import de.gematik.test.erezept.trezept.TRegisterMockClient;
 import de.gematik.test.erezept.trezept.TRegisterMockDownloadRequest;
 import java.util.Date;
 import java.util.List;
@@ -62,7 +63,7 @@ class VerifyTRegisterCarbonCopyTest extends ErpFhirParsingTest {
   @Test
   void shouldFailWhenLogsAreNull() {
     Actor actor = Actor.named("doctor");
-    VerifyTRegisterCarbonCopy task = VerifyTRegisterCarbonCopy.from(null, null, null, null);
+    VerifyTRegisterCarbonCopy task = VerifyTRegisterCarbonCopy.from(null, null, null, false);
     AssertionError ex = assertThrows(AssertionError.class, () -> task.performAs(actor));
     assertEquals("No carbon copy found in T-Register", ex.getMessage());
   }
@@ -70,7 +71,7 @@ class VerifyTRegisterCarbonCopyTest extends ErpFhirParsingTest {
   @Test
   void shouldFailWhenLogsAreEmpty() {
     Actor actor = Actor.named("doctor");
-    VerifyTRegisterCarbonCopy task = VerifyTRegisterCarbonCopy.from(List.of(), null, null, null);
+    VerifyTRegisterCarbonCopy task = VerifyTRegisterCarbonCopy.from(List.of(), null, null, false);
     AssertionError ex = assertThrows(AssertionError.class, () -> task.performAs(actor));
     assertEquals("No carbon copy found in T-Register", ex.getMessage());
   }
@@ -122,7 +123,7 @@ class VerifyTRegisterCarbonCopyTest extends ErpFhirParsingTest {
 
   @Test
   void shouldPassLogsCheckWhenLogsAreNotNullAndNotEmpty() {
-    Actor actor = Actor.named("doctor");
+    Actor actor = Actor.named("tRegisterChecker");
 
     TRegisterLog log = mock(TRegisterLog.class, RETURNS_DEEP_STUBS);
 
@@ -136,7 +137,7 @@ class VerifyTRegisterCarbonCopyTest extends ErpFhirParsingTest {
 
   @Test
   void shouldVerifyAccessTokenInTRegisterWhenAuthCheckIsEnabled() {
-    Actor actor = Actor.named("doctor");
+    Actor actor = Actor.named("tRegisterChecker");
 
     TRegisterMockDownloadRequest request =
         new TRegisterMockDownloadRequest("166.000.000.000.001.39");
@@ -166,10 +167,11 @@ class VerifyTRegisterCarbonCopyTest extends ErpFhirParsingTest {
   }
 
   private Actor actorWithParser() {
-    val actor = Actor.named("doctor");
-    val useTheErpClient = mock(UseTheErpClient.class, RETURNS_DEEP_STUBS);
-    when(useTheErpClient.getFhir()).thenReturn(parser);
-    actor.can(useTheErpClient);
+    val actor = Actor.named("tRegisterChecker");
+
+    val tRegisterMockClient = mock(TRegisterMockClient.class, RETURNS_DEEP_STUBS);
+    actor.can(UseTheTRegisterMockClient.with(tRegisterMockClient, parser));
+
     return actor;
   }
 

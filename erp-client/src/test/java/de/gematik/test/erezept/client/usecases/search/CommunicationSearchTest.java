@@ -20,10 +20,12 @@
 
 package de.gematik.test.erezept.client.usecases.search;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import de.gematik.bbriccs.utils.PrivateConstructorsUtil;
 import de.gematik.test.erezept.client.rest.param.IQueryParameter;
+import de.gematik.test.erezept.client.rest.param.QueryParameter;
 import lombok.val;
 import org.junit.jupiter.api.Test;
 
@@ -74,5 +76,55 @@ class CommunicationSearchTest {
             IQueryParameter.search().hasSender("id").createParameter());
     assertTrue(cmd.getRequestLocator().contains("id"));
     assertTrue(cmd.getRequestLocator().contains("sender"));
+  }
+
+  @Test
+  void shouldCreatePagingQueryProperly() {
+    val cmd = CommunicationSearch.searchFor().paging(2, 10).unsorted();
+
+    val locator = cmd.getRequestLocator();
+
+    assertTrue(locator.startsWith("/Communication?"), locator);
+    assertTrue(locator.contains("__offset=2"), locator);
+    assertTrue(locator.contains("_count=10"), locator);
+
+    // make sure that exactly 2 parameters are set
+    assertEquals(2, locator.substring(locator.indexOf('?') + 1).split("&").length, locator);
+  }
+
+  @Test
+  void shouldCreateSearchWithCustomQuery() {
+    val cmd =
+        CommunicationSearch.searchFor()
+            .customParameter("custom", "value")
+            .customParameter("another", "value2")
+            .unsorted();
+
+    val locator = cmd.getRequestLocator();
+
+    assertTrue(locator.startsWith("/Communication?"), locator);
+    assertTrue(locator.contains("custom=value"), locator);
+    assertTrue(locator.contains("another=value2"), locator);
+
+    // make sure that exactly 2 parameters are set
+    assertEquals(2, locator.substring(locator.indexOf('?') + 1).split("&").length, locator);
+  }
+
+  @Test
+  void shouldCreateSearchWithCustomQuery02() {
+    val cmd =
+        CommunicationSearch.searchFor()
+            .customParameter(
+                new QueryParameter("custom", "value"), new QueryParameter("another", "value2"))
+            .unsorted();
+
+    val locator = cmd.getRequestLocator();
+
+    assertTrue(locator.startsWith("/Communication?"), locator);
+    assertTrue(locator.contains("custom=value"), locator);
+    assertTrue(locator.contains("another=value2"), locator);
+
+    // make sure that exactly 2 parameters are set
+    assertEquals(2, locator.substring(locator.indexOf('?') + 1).split("&").length, locator);
   }
 }

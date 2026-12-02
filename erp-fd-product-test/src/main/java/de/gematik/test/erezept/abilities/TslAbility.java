@@ -20,10 +20,8 @@
 
 package de.gematik.test.erezept.abilities;
 
-import static java.text.MessageFormat.format;
-
+import de.gematik.bbriccs.pki.TslListWrapper;
 import de.gematik.pki.gemlibpki.commons.tsl.TslConverter;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.TslListWrapper;
 import eu.europa.esig.trustedlist.jaxb.tsl.TrustStatusListType;
 import kong.unirest.core.HttpResponse;
 import kong.unirest.core.UnirestInstance;
@@ -36,16 +34,17 @@ import net.serenitybdd.screenplay.HasTeardown;
 
 @Slf4j
 @RequiredArgsConstructor
-public class TSLAbility implements Ability, HasTeardown {
+public class TslAbility implements Ability, HasTeardown {
   @Delegate private final UnirestInstance client;
   private final String resourceName;
 
   public HttpResponse<TslListWrapper> getTSLCertificate() {
     val response = this.get(resourceName).asBytes().map(this::convert);
     log.info(
-        format(
-            "Send {0} with following responseCode: {1} and responseBody: {2}",
-            response.getRequestSummary().getRawPath(), response.getStatus(), response.getBody()));
+        "Send {} with following responseCode: {} and responseBody: {}",
+        response.getRequestSummary().getRawPath(),
+        response.getStatus(),
+        response.getBody());
     return response;
   }
 

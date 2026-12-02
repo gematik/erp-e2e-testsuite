@@ -43,6 +43,8 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @Slf4j
@@ -53,7 +55,8 @@ public class GetEuPrescriptions extends ErpAction<EuPrescriptionBundle> {
   private final Integer count;
   private final List<Consumer<EuGetPrescriptionInput>> manipulator;
 
-  private GetEuPrescriptions(
+  // constructor is instrumented instantiated
+  protected GetEuPrescriptions( // NOSONAR
       KVNR kvnr,
       EuAccessCode accessCode,
       Integer count,
@@ -65,6 +68,7 @@ public class GetEuPrescriptions extends ErpAction<EuPrescriptionBundle> {
   }
 
   @Override
+  @Step("{0} ruft die Verordnungen für #kvnr und #accessCode aus dem EU Ausland vom NCPeH ab")
   public ErpInteraction<EuPrescriptionBundle> answeredBy(Actor actor) {
     val baseData = SafeAbility.getAbility(actor, ProvidePharmacyBaseData.class);
 
@@ -115,7 +119,9 @@ public class GetEuPrescriptions extends ErpAction<EuPrescriptionBundle> {
     }
 
     public GetEuPrescriptions withAccessCode(EuAccessCode accessCode) {
-      return new GetEuPrescriptions(kvnr, accessCode, count, manipulator);
+      return new Instrumented.InstrumentedBuilder<>(
+              GetEuPrescriptions.class, new Object[] {kvnr, accessCode, count, manipulator})
+          .newInstance();
     }
   }
 }

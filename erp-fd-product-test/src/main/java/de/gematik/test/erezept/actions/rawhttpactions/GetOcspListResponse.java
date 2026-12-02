@@ -20,18 +20,33 @@
 
 package de.gematik.test.erezept.actions.rawhttpactions;
 
+import static de.gematik.test.erezept.actions.rawhttpactions.UnirestUtil.serializeResponse;
+
 import de.gematik.test.erezept.abilities.RawHttpAbility;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import kong.unirest.core.HttpResponse;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.Serenity;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Question;
 
 public class GetOcspListResponse implements Question<HttpResponse<String>> {
 
   @Override
+  @Step("{0} ruft vom Backend die Liste der OCSP ab")
   public HttpResponse<String> answeredBy(Actor actor) {
     val httpClient = SafeAbility.getAbility(actor, RawHttpAbility.class);
-    return httpClient.get("/OCSPList").asString();
+    val response = httpClient.get("/OCSPList").asString();
+
+    val responseString = serializeResponse(response);
+    Serenity.recordReportData().withTitle("Response").andContents(responseString);
+
+    return response;
+  }
+
+  public static GetOcspListResponse fromBackend() {
+    return Instrumented.instanceOf(GetOcspListResponse.class).newInstance();
   }
 }

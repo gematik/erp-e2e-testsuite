@@ -32,6 +32,7 @@ import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -64,7 +65,10 @@ public class GetEuMedicationDispenses extends ErpAction<ErxMedicationDispenseBun
   }
 
   public static GetEuMedicationDispenses withQueryParams(List<IQueryParameter> queryParameter) {
-    return new GetEuMedicationDispenses(new MedicationDispenseGetCommand(queryParameter));
+    return new Instrumented.InstrumentedBuilder<>(
+            GetEuMedicationDispenses.class,
+            new Object[] {new MedicationDispenseGetCommand(queryParameter)})
+        .newInstance();
   }
 
   @Override

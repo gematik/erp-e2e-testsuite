@@ -27,6 +27,7 @@ import de.gematik.test.erezept.client.usecases.eu.EuConsentPostCommand;
 import de.gematik.test.erezept.fhir.r4.eu.EuConsent;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 public class GrantEuConsent extends ErpAction<EuConsent> {
@@ -41,6 +42,7 @@ public class GrantEuConsent extends ErpAction<EuConsent> {
   }
 
   public static GrantEuConsent forPatient() {
-    return new GrantEuConsent();
+    return new Instrumented.InstrumentedBuilder<>(GrantEuConsent.class, new Object[] {})
+        .newInstance();
   }
 }

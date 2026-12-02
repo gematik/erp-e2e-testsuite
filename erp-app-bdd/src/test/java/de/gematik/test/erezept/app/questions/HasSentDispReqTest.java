@@ -64,7 +64,8 @@ class HasSentDispReqTest {
     val app = actor.abilityTo(UseIOSApp.class);
 
     when(app.getText(BottomNav.MESSAGES_BUTTON)).thenReturn("2 Objekte");
-    when(app.isDisplayed(MessageScreen.E_REZEPT_APP_TEAM_TITLE)).thenReturn(true);
+    when(app.isDisplayed(MessageScreen.E_REZEPT_APP_TEAM_MESSAGE)).thenReturn(true);
+    when(app.isDisplayed(MessageScreen.PRESCRIPTION_ELEMENT)).thenReturn(true);
     when(app.getText(PrescriptionTechnicalInformation.TASKID)).thenReturn("160.000.007.035.633.67");
 
     val hasSentDispReq = HasSentDispReq.toPharmacy("1 Objekt", "160.000.007.035.633.67");

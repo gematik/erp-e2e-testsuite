@@ -20,8 +20,10 @@
 
 package de.gematik.test.erezept.app.questions;
 
+import static java.text.MessageFormat.format;
+
 import de.gematik.test.erezept.app.abilities.UseIOSApp;
-import de.gematik.test.erezept.app.mobile.ListPageElement;
+import de.gematik.test.erezept.app.exceptions.AppStateMissmatchException;
 import de.gematik.test.erezept.app.mobile.SwipeDirection;
 import de.gematik.test.erezept.app.mobile.elements.*;
 import de.gematik.test.erezept.app.task.OpenLatestMessage;
@@ -51,16 +53,12 @@ public class HasSentDispReq implements Question<Boolean> {
     // verify that the message is shown
     actor.attemptsTo(OpenLatestMessage.fromMainScreen());
 
-    // tap on the first prescription
-    try {
-      val prescriptionElement = ListPageElement.forElement(MessageScreen.PRESCRIPTION_LIST, 0);
-      app.tap(prescriptionElement);
-    } catch (Exception e) {
-      app.logEvent(
-          "Failed to tap the prescription(s) inside the message. Is the latest message a dispense"
-              + " request?");
-      return false;
+    // tap on the prescription
+    if (!app.isDisplayed(MessageScreen.PRESCRIPTION_ELEMENT)) {
+      throw new AppStateMissmatchException(
+          format("Order confirmation message doesn't contain a prescription."));
     }
+    app.tap(MessageScreen.PRESCRIPTION_ELEMENT);
 
     // check if this has the same task id as the prescription from dispReq
     app.swipeIntoView(SwipeDirection.UP, PrescriptionDetails.TECHNICAL_INFORMATION);

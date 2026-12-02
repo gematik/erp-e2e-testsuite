@@ -45,6 +45,10 @@ public class EpaFhirFactory {
             .forAllVersionsFrom(EpaMedicationVersion.class)
             .mappingTo(EpaMedication.class));
     list.add(
+        ResourceTypeHint.forStructure(EpaMedicationStructDef.PHARMACEUTICAL_PROD)
+            .forAllVersionsFrom(EpaMedicationVersion.class)
+            .mappingTo(EpaMedication.class));
+    list.add(
         ResourceTypeHint.forStructure(EpaMedicationStructDef.EPA_MEDICATION_DISPENSE)
             .forAllVersionsFrom(EpaMedicationVersion.class)
             .mappingTo(EpaMedicationDispense.class));

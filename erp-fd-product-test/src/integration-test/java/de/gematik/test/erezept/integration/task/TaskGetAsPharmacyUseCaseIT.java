@@ -237,13 +237,14 @@ class TaskGetAsPharmacyUseCaseIT extends ErpTest {
     doctor.performs(IssuePrescription.forPatient(patient).withRandomKbvBundle());
 
     // E-T-Rezepta
-    val kbvErpBundleFaker =
-        KbvErpBundleFaker.builder().withMedication(KbvErpMedicationPZNFaker.asTPrescription());
-    doctor
-        .performs(
-            IssuePrescription.forPatient(patient).asTPrescription(kbvErpBundleFaker.toBuilder()))
-        .getExpectedResponse();
-
+    if ("TU".equals(this.config.getActiveEnvironment().getName())) {
+      val kbvErpBundleFaker =
+          KbvErpBundleFaker.builder().withMedication(KbvErpMedicationPZNFaker.asTPrescription());
+      doctor
+          .performs(
+              IssuePrescription.forPatient(patient).asTPrescription(kbvErpBundleFaker.toBuilder()))
+          .getExpectedResponse();
+    }
     tasksInitialized = true;
   }
 

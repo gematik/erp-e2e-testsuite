@@ -7,7 +7,7 @@
 
     <groupId>de.gematik.test.erezept</groupId>
     <artifactId>erezept-testsuite</artifactId>
-    <version>1.10.0</version>
+    <version>1.12.0</version>
     <packaging>pom</packaging>
 
     <name>E-Rezept E2E Testsuite</name>
@@ -78,12 +78,12 @@
         <timestamp>${maven.build.timestamp}</timestamp>
         <maven.build.timestamp.format>yyyy-MM-dd HH:mm</maven.build.timestamp.format>
 
-        <version.serenity>5.4.1</version.serenity>
-        <version.idp-client>30.1.1</version.idp-client>
-        <version.jackson.core>3.2.4</version.jackson.core>
-        <version.jackson.dataformat>3.2.4</version.jackson.dataformat>
-        <version.jackson.jaxrs>3.2.4</version.jackson.jaxrs>
-        <version.jackson.jakarta>3.2.4</version.jackson.jakarta>
+        <version.serenity>5.4.2</version.serenity>
+        <version.idp-client>30.1.2</version.idp-client>
+        <version.jackson.core>3.3.0</version.jackson.core>
+        <version.jackson.dataformat>3.3.0</version.jackson.dataformat>
+        <version.jackson.jaxrs>3.3.0</version.jackson.jaxrs>
+        <version.jackson.jakarta>3.3.0</version.jackson.jakarta>
         <version.junit>6.1.3</version.junit>
         <version.assertj>3.27.7</version.assertj>
         <version.junit-pioneer>2.3.0</version.junit-pioneer>
@@ -91,13 +91,13 @@
         <version.wiremock>3.13.2</version.wiremock>
         <version.faker>1.0.2</version.faker>
         <version.lombok>1.18.48</version.lombok>
-        <version.logback>1.6.6</version.logback>
+        <version.logback>1.6.8</version.logback>
         <version.slf4j-api>2.0.20</version.slf4j-api>
-        <version.unirest>4.10.4</version.unirest>
+        <version.unirest>4.12.0</version.unirest>
         <version.zxing>3.5.4</version.zxing>
         <version.jersey>4.0.3</version.jersey>
         <version.poto>3.0.3-215</version.poto>
-        <version.bricks>0.13.0</version.bricks>
+        <version.bricks>0.14.0</version.bricks>
 
         <skip.unittests/>
         <skip.inttests/>
@@ -117,7 +117,8 @@
             **/test/erezept/app/task/*.java,
             **/test/erezept/app/task/ios/*.java,
             **/test/erezept/app/mobile/*.java,
-            **/test/erezept/app/mobile/elements/*.java
+            **/test/erezept/app/mobile/elements/*.java,
+            **/test/erezept/fdv/*.java
         </sonar.exclusions>
 
         <!-- JavaDoc properties -->
@@ -149,104 +150,104 @@
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-config-data</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-config-data</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
                 <type>test-jar</type>
                 <scope>test</scope>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>smartcard</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-client</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-client</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
                 <type>test-jar</type>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-fhir</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-fhir</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
                 <type>test-jar</type>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-fhir-fuzzing</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>epa-mock-client</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>epa-fhir</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>epa-fhir</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
                 <type>test-jar</type>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-bdd-common</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-common</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-common</artifactId>
                 <type>test-jar</type>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>primsys-bdd</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>primsys-bdd</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
                 <type>test-jar</type>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>erp-cli-common</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>primsys-rest-data</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.test.erezept</groupId>
                 <artifactId>primsys-rest-client</artifactId>
-                <version>1.10.0</version>
+                <version>1.12.0</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.idp</groupId>
@@ -258,7 +259,7 @@
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-annotations</artifactId>
-                <version>2.22</version>
+                <version>2.23</version>
             </dependency>
             <dependency>
                 <groupId>tools.jackson.core</groupId>
@@ -317,7 +318,7 @@
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
-                <version>3.21.0</version>
+                <version>3.22.0</version>
             </dependency>
 
             <!-- Serenity-BDD -->
@@ -332,7 +333,7 @@
             <dependency>
                 <groupId>io.cucumber</groupId>
                 <artifactId>cucumber-junit-platform-engine</artifactId>
-                <version>8.0.4</version>
+                <version>8.1.0</version>
             </dependency>
 
             <dependency>
@@ -425,7 +426,7 @@
             <dependency>
                 <groupId>de.gematik.refv</groupId>
                 <artifactId>referencevalidator-lib</artifactId>
-                <version>2.16.6</version>
+                <version>2.16.8</version>
             </dependency>
             <dependency>
                 <groupId>de.gematik.bbriccs</groupId>
@@ -460,6 +461,11 @@
             <dependency>
                 <groupId>de.gematik.bbriccs</groupId>
                 <artifactId>crypto-brick</artifactId>
+                <version>${version.bricks}</version>
+            </dependency>
+            <dependency>
+                <groupId>de.gematik.bbriccs</groupId>
+                <artifactId>gem-tsl-brick</artifactId>
                 <version>${version.bricks}</version>
             </dependency>
             <dependency>
@@ -507,18 +513,6 @@
                 <artifactId>fhir-comparator-fhirpatch-brick</artifactId>
                 <version>${version.bricks}</version>
             </dependency>
-            <dependency>
-                <groupId>de.gematik.pki</groupId>
-                <artifactId>gemLibPki</artifactId>
-                <version>5.0.2</version>
-                <exclusions>
-                    <exclusion>
-                        <groupId>eu.europa.esig</groupId>
-                        <artifactId>dss-*</artifactId>
-                    </exclusion>
-                </exclusions>
-            </dependency>
-
             <!-- zxing required for creating Data Matrix Codes -->
             <dependency>
                 <groupId>com.google.zxing</groupId>
@@ -578,7 +572,7 @@
             <dependency>
                 <groupId>io.swagger.core.v3</groupId>
                 <artifactId>swagger-jaxrs2-jakarta</artifactId>
-                <version>2.2.55</version>
+                <version>2.2.56</version>
             </dependency>
 
             <!-- Dependencies for Test-Scope -->
@@ -626,12 +620,12 @@
             <dependency>
                 <groupId>net.bytebuddy</groupId>
                 <artifactId>byte-buddy</artifactId>
-                <version>1.18.16</version>
+                <version>1.18.17</version>
             </dependency>
             <dependency>
                 <groupId>net.bytebuddy</groupId>
                 <artifactId>byte-buddy-agent</artifactId>
-                <version>1.18.16</version>
+                <version>1.18.17</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -826,7 +820,7 @@
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
-                <version>3.10.4</version>
+                <version>3.12.0</version>
                 <configuration>
                     <!--generischer ansatz-->
                     <formats>

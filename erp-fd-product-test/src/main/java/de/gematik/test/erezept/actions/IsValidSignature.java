@@ -24,6 +24,7 @@ import de.gematik.test.erezept.common.screenplay.abilities.UseTheKonnektor;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
 import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Question;
@@ -39,6 +40,7 @@ public class IsValidSignature implements Question<Boolean> {
   }
 
   @Override
+  @Step("{0} prüft die Signatur des Dokuments")
   public Boolean answeredBy(Actor actor) {
     val konnektor = SafeAbility.getAbility(actor, UseTheKonnektor.class);
     return konnektor.verifyDocument(signedDocument).getPayload();

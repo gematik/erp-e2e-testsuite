@@ -44,6 +44,7 @@ import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.Optional;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
@@ -60,6 +61,11 @@ class CommunicationBundleVerifierTest extends ErpFhirParsingTest {
   private static final String PHARMACY_TID = "3-SMC-B-Testkarte--883110000163973";
   private static final String PATIENT_KVNR = "X110670787";
   private static final String KNOWN_COM_ID = "01ebda7b-83e2-9fc0-471f-12c70443747c";
+
+  private static final String MESSAGE_READY_FOR_PICKUP = "Ihr Rezept ist abholbereit";
+  private static final String MESSAGE_IN_DELIVERY = "Ihre Bestellung ist auf dem Weg";
+  private static final String MESSAGE_NOT_AVAILABLE = "Das Medikament ist leider nicht lieferbar";
+  private static final String MESSAGE_UNKNOWN = "Dieser Text ist in keiner Communication enthalten";
 
   private final LocalDate marchThe18thIn25 = LocalDate.of(2025, Month.MARCH, 18);
 
@@ -83,6 +89,13 @@ class CommunicationBundleVerifierTest extends ErpFhirParsingTest {
   /** single DispReq sent and received on 2025-03-18 */
   private final ErxCommunicationBundle shortValidComBundle =
       bundleOf(dispReq(KNOWN_COM_ID, marchThe18thIn25, marchThe18thIn25));
+
+  /** replies (V3 payload) from the pharmacy with well-known message texts */
+  private final ErxCommunicationBundle messageBundle =
+      bundleOf(
+          replyWithText(MESSAGE_READY_FOR_PICKUP),
+          replyWithText(MESSAGE_IN_DELIVERY),
+          replyWithText(MESSAGE_NOT_AVAILABLE));
 
   private static ErxCommunicationBundle bundleOf(ErxCommunication... communications) {
     val bundle = new ErxCommunicationBundle();
@@ -117,8 +130,13 @@ class CommunicationBundleVerifierTest extends ErpFhirParsingTest {
   }
 
   private static ErxCommunication reply(String id, LocalDate sent) {
+    return reply(id, sent, CommunicationReplyMessage.forV1().build());
+  }
+
+  private static ErxCommunication reply(
+      String id, LocalDate sent, CommunicationReplyMessage message) {
     val com =
-        ErxCommunicationBuilder.asReply(CommunicationReplyMessage.forV1().build())
+        ErxCommunicationBuilder.asReply(message)
             .basedOn(TaskId.from(PrescriptionId.random()))
             .receiver(PATIENT_KVNR)
             .sender(PHARMACY_TID)
@@ -127,6 +145,13 @@ class CommunicationBundleVerifierTest extends ErpFhirParsingTest {
     com.setSent(toDate(sent));
     com.setReceived(toDate(sent));
     return com;
+  }
+
+  private ErxCommunication replyWithText(String text) {
+    return reply(
+        UUID.randomUUID().toString(),
+        marchThe18thIn25,
+        CommunicationReplyMessage.forV3().text(text).build());
   }
 
   private static Date toDate(LocalDate date) {
@@ -156,6 +181,45 @@ class CommunicationBundleVerifierTest extends ErpFhirParsingTest {
         CommunicationBundleVerifier.containsCommunicationWithId(
             "01ebbe1d-b718-ec48-f02d-73a051be0000", ErpAfos.A_19520);
     assertThrows(AssertionError.class, () -> step.apply(dispRequest));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {MESSAGE_READY_FOR_PICKUP, MESSAGE_IN_DELIVERY, MESSAGE_NOT_AVAILABLE})
+  void shouldFindCommunicationMessage(String message) {
+    val step = containsCommunicationMessage(message);
+    assertDoesNotThrow(() -> step.apply(messageBundle));
+  }
+
+  @Test
+  void shouldFindPartialCommunicationMessage() {
+    val step = containsCommunicationMessage("abholbereit");
+    assertDoesNotThrow(() -> step.apply(messageBundle));
+  }
+
+  @Test
+  void shouldFindCommunicationMessageInSingleEntryBundle() {
+    val singleBundle = bundleOf(replyWithText(MESSAGE_IN_DELIVERY));
+    val step = containsCommunicationMessage(MESSAGE_IN_DELIVERY);
+    assertDoesNotThrow(() -> step.apply(singleBundle));
+  }
+
+  @Test
+  void shouldThrowWhileMissingCommunicationMessage() {
+    val step = containsCommunicationMessage(MESSAGE_UNKNOWN);
+    assertThrows(AssertionError.class, () -> step.apply(messageBundle));
+  }
+
+  @Test
+  void shouldThrowWhileCommunicationMessageDiffersInCase() {
+    val step = containsCommunicationMessage(MESSAGE_READY_FOR_PICKUP.toUpperCase());
+    assertThrows(AssertionError.class, () -> step.apply(messageBundle));
+  }
+
+  @Test
+  void shouldThrowWhileSearchingMessageInEmptyBundle() {
+    val step = containsCommunicationMessage(MESSAGE_READY_FOR_PICKUP);
+    var bundle = bundleOf();
+    assertThrows(AssertionError.class, () -> step.apply(bundle));
   }
 
   @Test

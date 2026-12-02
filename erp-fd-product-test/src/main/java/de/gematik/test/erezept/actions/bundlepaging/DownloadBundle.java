@@ -20,12 +20,13 @@
 
 package de.gematik.test.erezept.actions.bundlepaging;
 
-import de.gematik.test.erezept.*;
+import de.gematik.test.erezept.ErpInteraction;
 import de.gematik.test.erezept.actions.ErpAction;
-import de.gematik.test.erezept.client.usecases.*;
-import lombok.extern.slf4j.*;
+import de.gematik.test.erezept.client.usecases.BundlePagingCommand;
+import lombok.extern.slf4j.Slf4j;
 import net.serenitybdd.annotations.Step;
-import net.serenitybdd.screenplay.*;
+import net.serenitybdd.core.steps.Instrumented;
+import net.serenitybdd.screenplay.Actor;
 import org.hl7.fhir.r4.model.Bundle;
 
 @Slf4j
@@ -33,13 +34,17 @@ public class DownloadBundle<T extends Bundle> extends ErpAction<T> {
 
   private final BundlePagingCommand<T> cmd;
 
-  private DownloadBundle(BundlePagingCommand<T> command) {
+  // must not be private: the instrumented ByteBuddy subclass has to call it
+  protected DownloadBundle(BundlePagingCommand<T> command) {
     this.cmd = command;
   }
 
+  @SuppressWarnings("unchecked")
   public static <T extends Bundle> DownloadBundle<T> withBundlePagingCommand(
       BundlePagingCommand<T> bundlePagingCommand) {
-    return new DownloadBundle<>(bundlePagingCommand);
+    return new Instrumented.InstrumentedBuilder<>(
+            DownloadBundle.class, new Object[] {bundlePagingCommand})
+        .newInstance();
   }
 
   public static <T extends Bundle> DownloadBundle<T> nextFor(T bundle) {

@@ -124,7 +124,7 @@ public class TRegisterMockClient {
       throw new PollingTimeoutException(
           String.format(
               "No request returned after %d seconds waiting for call: %s",
-              (maxWait * 3 / 1000), request.urlPath()));
+              (maxWait / 1000), request.urlPath()));
     }
 
     return list;

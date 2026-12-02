@@ -20,7 +20,8 @@
 
 package de.gematik.test.erezept.fdv.steps;
 
-import static net.serenitybdd.screenplay.GivenWhenThen.*;
+import static net.serenitybdd.screenplay.GivenWhenThen.givenThat;
+import static net.serenitybdd.screenplay.GivenWhenThen.when;
 
 import de.gematik.test.erezept.fdv.task.ChargeItemConsent;
 import io.cucumber.java.de.Angenommen;

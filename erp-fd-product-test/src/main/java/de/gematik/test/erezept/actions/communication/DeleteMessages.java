@@ -25,6 +25,8 @@ import de.gematik.test.erezept.ErpInteraction;
 import de.gematik.test.erezept.actions.ErpAction;
 import de.gematik.test.erezept.client.usecases.CommunicationDeleteCommand;
 import lombok.RequiredArgsConstructor;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -34,10 +36,13 @@ public class DeleteMessages extends ErpAction<EmptyResource> {
 
   public static DeleteMessages fromServerWith(
       CommunicationDeleteCommand communicationDeleteCommand) {
-    return new DeleteMessages(communicationDeleteCommand);
+    return new Instrumented.InstrumentedBuilder<>(
+            DeleteMessages.class, new Object[] {communicationDeleteCommand})
+        .newInstance();
   }
 
   @Override
+  @Step("{0} löscht eine Communication am FD")
   public ErpInteraction<EmptyResource> answeredBy(Actor actor) {
     return performCommandAs(communicationDeleteCommand, actor);
   }
