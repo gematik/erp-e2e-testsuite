@@ -26,6 +26,7 @@ import de.gematik.test.erezept.actions.ErpAction;
 import de.gematik.test.erezept.client.usecases.eu.EuConsentDeleteCommand;
 import lombok.AllArgsConstructor;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @AllArgsConstructor
@@ -50,7 +51,9 @@ public class EuRejectConsent extends ErpAction<EmptyResource> {
 
   public static class EuRejectConsentBuilder {
     public EuRejectConsent build() {
-      return new EuRejectConsent(new EuConsentDeleteCommand(), true);
+      return new Instrumented.InstrumentedBuilder<>(
+              EuRejectConsent.class, new Object[] {new EuConsentDeleteCommand(), true})
+          .newInstance();
     }
   }
 }

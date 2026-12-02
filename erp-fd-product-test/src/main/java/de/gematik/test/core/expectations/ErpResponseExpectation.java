@@ -24,6 +24,7 @@ import static java.text.MessageFormat.format;
 
 import de.gematik.bbriccs.rest.fd.FhirBResponse;
 import de.gematik.test.core.expectations.requirements.Requirement;
+import de.gematik.test.core.expectations.verifier.OperationOutcomeVerifier;
 import de.gematik.test.core.expectations.verifier.VerificationStep;
 import java.util.LinkedList;
 import java.util.List;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import org.hl7.fhir.r4.model.OperationOutcome;
 import org.hl7.fhir.r4.model.Resource;
 
 @Slf4j
@@ -106,20 +108,30 @@ public class ErpResponseExpectation<T extends Resource> {
     the following payloadSteps would otherwise fail with an unexpected Exception and result in broken tests
      */
     val payload =
-        actual
-            .getResourceOptional(expectedPayloadType)
-            .orElseThrow(
-                () ->
-                    new AssertionError(
-                        format(
-                            "{0} is not of expected type {1}",
-                            actual, expectedPayloadType.getSimpleName())));
+        actual.getResourceOptional(expectedPayloadType).orElseThrow(this::unexpectedPayloadError);
 
     // now assert the steps for the payload separately
     for (val step : this.payloadSteps) {
       log.info("+- [{}] {}: {}", stepIdx++, step.getRequirement(), step.getExpectation());
       step.apply(payload);
     }
+  }
+
+  private AssertionError unexpectedPayloadError() {
+    val message =
+        new StringBuilder(
+            format("{0} is not of expected type {1}", actual, expectedPayloadType.getSimpleName()));
+
+    actual
+        .getResourceOptional(OperationOutcome.class)
+        .filter(oo -> !OperationOutcomeVerifier.hasNoLeadingOrTrailingWhitespaces().test(oo))
+        .ifPresent(
+            oo ->
+                message.append(
+                    "\nHinweis: das unerwartete OperationOutcome enthält führende/abschließende"
+                        + " Leerzeichen in details.text / diagnostics (B_FD_1730)"));
+
+    return new AssertionError(message.toString());
   }
 
   private List<String> getDistinctRequirementIds() {

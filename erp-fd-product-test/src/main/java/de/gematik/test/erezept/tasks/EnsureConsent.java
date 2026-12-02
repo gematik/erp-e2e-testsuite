@@ -32,6 +32,7 @@ import de.gematik.test.erezept.screenplay.abilities.ProvidePatientBaseData;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
 
@@ -71,6 +72,7 @@ public class EnsureConsent implements Task {
   }
 
   public static EnsureConsent shouldBeSet(boolean value) {
-    return new EnsureConsent(value);
+    return new Instrumented.InstrumentedBuilder<>(EnsureConsent.class, new Object[] {value})
+        .newInstance();
   }
 }

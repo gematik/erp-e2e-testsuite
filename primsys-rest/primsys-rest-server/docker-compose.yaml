@@ -15,6 +15,7 @@ services:
       - ERP_FHIR_PROFILE=${PROFILES_RU}
       - VAU_CONNECTION_TIMEOUT=60
       - NO_PROXY=${NO_PROXY:-127.0.0.1,localhost,.splitdns.ti-dienste.de}
+      - JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics # prevent java4shell
     env_file:
       - .env
     # Note: extra hosts not needed if IPv6 is disabled
@@ -37,6 +38,7 @@ services:
       - TI_ENV=TU
       - ERP_FHIR_PROFILE=${PROFILES_TU}
       - VAU_CONNECTION_TIMEOUT=30
+      - JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics # prevent java4shell
     env_file:
       - .env
     dns_opt:
@@ -55,6 +57,7 @@ services:
       - TI_ENV=RU-DEV
       - ERP_FHIR_PROFILE=${PROFILES_RU_DEV}
       - VAU_CONNECTION_TIMEOUT=30
+      - JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics # prevent java4shell
     env_file:
       - .env
       # Note: extra hosts not needed if IPv6 is disabled
@@ -77,6 +80,7 @@ services:
     environment:
       - ERP_FHIR_PROFILE=${PROFILES_TU}
       - ACTIVE_SPRING_PROFILES=tu,noauth
+      - JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics # prevent java4shell
     healthcheck:
       test: "wget -T5 -qO- 127.0.0.1:8080/actuator/health | grep UP || exit 1"
       interval: 2m
@@ -100,6 +104,7 @@ services:
     environment:
       - ERP_FHIR_PROFILE=${PROFILES_RU_DEV}
       - ACTIVE_SPRING_PROFILES=rudev,noauth
+      - JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics # prevent java4shell
     healthcheck:
       test: "wget -T5 -qO- 127.0.0.1:8080/actuator/health | grep UP || exit 1"
       interval: 2m

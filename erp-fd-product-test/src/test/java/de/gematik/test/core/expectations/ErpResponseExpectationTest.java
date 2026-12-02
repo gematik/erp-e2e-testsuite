@@ -20,10 +20,10 @@
 
 package de.gematik.test.core.expectations;
 
-import static de.gematik.bbriccs.fhir.codec.utils.FhirTestResourceUtil.*;
+import static de.gematik.bbriccs.fhir.codec.utils.FhirTestResourceUtil.createEmptyValidationResult;
+import static de.gematik.bbriccs.fhir.codec.utils.FhirTestResourceUtil.createOperationOutcome;
 import static de.gematik.test.core.expectations.verifier.ErpResponseVerifier.*;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 import de.gematik.bbriccs.rest.fd.FhirBResponse;
 import de.gematik.test.core.annotations.TestcaseId;
@@ -151,5 +151,59 @@ class ErpResponseExpectationTest extends ErpFhirBuildingTest {
 
     StepEventBus.getParallelEventBus().disableSoftAsserts();
     assertThrows(AssertionError.class, expectation::ensure);
+  }
+
+  @Test
+  @TestcaseId("ut_expecation_07")
+  @DisplayName("Unerwartetes OperationOutcome mit Whitespaces ergänzt Hinweis in der Fehlermeldung")
+  void shouldAppendWhitespaceHintOnUnexpectedOperationOutcome() {
+    val oo = createOperationOutcome();
+    oo.getIssueFirstRep().setDiagnostics("Nonsense with tailing Whitespace ");
+    val response =
+        FhirBResponse.forPayload(ErxTask.class, oo)
+            .withStatusCode(400)
+            .andValidationResult(createEmptyValidationResult());
+
+    val expectation = ErpResponseExpectation.expectFor(response, ErxTask.class);
+
+    StepEventBus.getParallelEventBus().disableSoftAsserts();
+    val error = assertThrows(AssertionError.class, expectation::ensure);
+    assertTrue(error.getMessage().contains("is not of expected type ErxTask"));
+    assertTrue(error.getMessage().contains("Leerzeichen"));
+  }
+
+  @Test
+  @TestcaseId("ut_expecation_08")
+  @DisplayName("Unerwartetes OperationOutcome ohne Whitespaces ergänzt keinen Hinweis")
+  void shouldNotAppendWhitespaceHintOnCleanUnexpectedOperationOutcome() {
+    val oo = createOperationOutcome();
+    oo.getIssueFirstRep().setDiagnostics("Nonsense without tailing Whitespace");
+    val response =
+        FhirBResponse.forPayload(ErxTask.class, oo)
+            .withStatusCode(400)
+            .andValidationResult(createEmptyValidationResult());
+
+    val expectation = ErpResponseExpectation.expectFor(response, ErxTask.class);
+
+    StepEventBus.getParallelEventBus().disableSoftAsserts();
+    val error = assertThrows(AssertionError.class, expectation::ensure);
+    assertTrue(error.getMessage().contains("is not of expected type ErxTask"));
+    assertFalse(error.getMessage().contains("Leerzeichen"));
+  }
+
+  @Test
+  @TestcaseId("ut_expecation_09")
+  @DisplayName("Unerwarteter Payload ohne OperationOutcome ergänzt keinen Hinweis")
+  void shouldNotAppendWhitespaceHintOnUnexpectedNonOperationOutcome() {
+    val response =
+        FhirBResponse.forPayload(ErxTask.class, KbvErpBundleFaker.builder().fake())
+            .withStatusCode(200)
+            .andValidationResult(createEmptyValidationResult());
+
+    val expectation = ErpResponseExpectation.expectFor(response, ErxTask.class);
+
+    StepEventBus.getParallelEventBus().disableSoftAsserts();
+    val error = assertThrows(AssertionError.class, expectation::ensure);
+    assertFalse(error.getMessage().contains("Leerzeichen"));
   }
 }

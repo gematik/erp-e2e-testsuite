@@ -26,6 +26,14 @@ import lombok.RequiredArgsConstructor;
 import net.serenitybdd.screenplay.Actor;
 import org.hl7.fhir.r4.model.Subscription;
 
+/**
+ * @deprecated This class is deprecated and will be removed in future versions. after TeamDiscussion
+ *     Please use the new PostSubscription class in the subscription package instead.
+ */
+@Deprecated(
+    since =
+        "lets discuss why we need this class, it is not used anywhere and the new one is in the"
+            + " subscription package")
 @RequiredArgsConstructor
 public class PostSubscription extends ErpAction<Subscription> {
 

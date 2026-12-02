@@ -58,7 +58,7 @@ class ErpAppConfigurationTest {
 
   @Test
   void shouldGetDeviceByName() {
-    val device = config.getDeviceByName("iPhone 7 Plus Simulator");
+    val device = config.getDeviceByName("iPhone 16 Pro");
     assertNotNull(device);
   }
 

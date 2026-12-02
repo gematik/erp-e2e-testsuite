@@ -108,7 +108,7 @@ public class RawHttpResponseVerifier {
     if (expected.isEmpty()) {
       throw new IllegalArgumentException("At least one expected Return Code is required");
     } else if (expected.size() > 10) {
-      codes = format("[{0} .. {1}]", expected.get(0), expected.get(expected.size() - 1));
+      codes = format("[{0} .. {1}]", expected.getFirst(), expected.getLast());
     } else {
       codes = expected.stream().map(String::valueOf).collect(Collectors.joining(" | "));
     }

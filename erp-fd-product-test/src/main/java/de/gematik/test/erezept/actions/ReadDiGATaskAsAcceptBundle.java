@@ -28,6 +28,8 @@ import de.gematik.test.erezept.fhir.values.TaskId;
 import de.gematik.test.erezept.screenplay.util.DmcPrescription;
 import lombok.AllArgsConstructor;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @AllArgsConstructor
@@ -37,10 +39,13 @@ public class ReadDiGATaskAsAcceptBundle extends ErpAction<ErxAcceptBundle> {
   private final AccessCode accessCode;
 
   public static ReadDiGATaskAsAcceptBundle fromDmc(DmcPrescription dmc) {
-    return new ReadDiGATaskAsAcceptBundle(dmc.getTaskId(), (dmc.getAccessCode()));
+    return new Instrumented.InstrumentedBuilder<>(
+            ReadDiGATaskAsAcceptBundle.class, new Object[] {dmc.getTaskId(), dmc.getAccessCode()})
+        .newInstance();
   }
 
   @Override
+  @Step("{0} liest den Task mit der ID #taskId und dem AccessCode #accessCode als AcceptBundle aus")
   public ErpInteraction<ErxAcceptBundle> answeredBy(Actor actor) {
     val cmd = new TaskGetByIdAsAcceptBundleCommand(taskId, accessCode);
     return performCommandAs(cmd, actor);

@@ -53,7 +53,11 @@
     - snapshot: "gematik.renderedDosageInstruction-0.1.0.tgz"
     - snapshot: "de.fhir.medication-1.0.3-snapshots.tgz"
     - snapshot: "de.fhir.medication-1.0.4-snapshots.tgz"
-
+  ignoreCodeSystems:
+    - "http://fhir.de/CodeSystem/ask"
+    - "http://fhir.de/CodeSystem/ifa/pzn"
+    - "http://fhir.de/CodeSystem/bfarm/atc"
+    - "http://snomed.info/sct"
   ignoreValueSets:
     - "http://hl7.org/fhir/ValueSet/units-of-time"
     - "http://ig.fhir.de/igs/medication/ValueSet/PeriodUnitsOfTimeDgMP"
@@ -99,6 +103,7 @@
     - "http://fhir.de/CodeSystem/ask"
     - "http://fhir.de/CodeSystem/ifa/pzn"
     - "http://fhir.de/CodeSystem/bfarm/atc"
+    - "http://snomed.info/sct"
 
 - id: "1.0.3"
   note: "initial Profile"
@@ -126,3 +131,4 @@
     - "http://fhir.de/CodeSystem/ask"
     - "http://fhir.de/CodeSystem/ifa/pzn"
     - "http://fhir.de/CodeSystem/bfarm/atc"
+    - "http://snomed.info/sct"

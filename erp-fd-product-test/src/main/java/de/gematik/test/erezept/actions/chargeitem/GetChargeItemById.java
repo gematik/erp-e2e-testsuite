@@ -28,6 +28,8 @@ import de.gematik.test.erezept.fhir.values.AccessCode;
 import de.gematik.test.erezept.fhir.values.PrescriptionId;
 import javax.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -36,6 +38,7 @@ public class GetChargeItemById extends ErpAction<ErxChargeItemBundle> {
   @Nullable private final AccessCode accessCode;
 
   @Override
+  @Step("{0} fragt das ChargeItem mit der ID #prescriptionId ab")
   public ErpInteraction<ErxChargeItemBundle> answeredBy(Actor actor) {
     ChargeItemGetByIdCommand cmd;
     if (accessCode != null) {
@@ -59,7 +62,9 @@ public class GetChargeItemById extends ErpAction<ErxChargeItemBundle> {
     }
 
     public GetChargeItemById withAccessCode(AccessCode accessCode) {
-      return new GetChargeItemById(prescriptionId, accessCode);
+      return new Instrumented.InstrumentedBuilder<>(
+              GetChargeItemById.class, new Object[] {prescriptionId, accessCode})
+          .newInstance();
     }
   }
 }

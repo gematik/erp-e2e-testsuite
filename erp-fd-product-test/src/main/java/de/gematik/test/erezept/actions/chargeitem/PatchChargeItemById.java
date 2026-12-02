@@ -27,6 +27,8 @@ import de.gematik.test.erezept.fhir.r4.erp.ErxChargeItem;
 import de.gematik.test.erezept.fhir.values.PrescriptionId;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import org.hl7.fhir.r4.model.Parameters;
 
@@ -41,6 +43,7 @@ public class PatchChargeItemById extends ErpAction<ErxChargeItem> {
   }
 
   @Override
+  @Step("{0} patched das ChargeItem mit der ID #prescriptionId")
   public ErpInteraction<ErxChargeItem> answeredBy(Actor actor) {
 
     val cmd = new ChargeItemPatchCommand(prescriptionId, patchBody);
@@ -60,7 +63,9 @@ public class PatchChargeItemById extends ErpAction<ErxChargeItem> {
     }
 
     public PatchChargeItemById build() {
-      return new PatchChargeItemById(prescriptionId, patchBody);
+      return new Instrumented.InstrumentedBuilder<>(
+              PatchChargeItemById.class, new Object[] {prescriptionId, patchBody})
+          .newInstance();
     }
   }
 }

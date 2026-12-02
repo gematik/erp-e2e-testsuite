@@ -18,6 +18,24 @@
  * For additional notes and disclaimer from gematik and in case of changes by gematik find details in the "Readme" file.
  */
 
-package de.gematik.test.erezept.actions.rawhttpactions.pki.dto;
+package de.gematik.test.erezept.toggle;
 
-public record OcspExtensionInfo(String oid, boolean isCritical, String value) {}
+import de.gematik.bbriccs.toggle.FeatureToggle;
+import java.util.function.Function;
+
+public class CommunicationWaitToggle implements FeatureToggle<Integer> {
+  @Override
+  public String getKey() {
+    return "erp.prodtest.communication.waiting.time";
+  }
+
+  @Override
+  public Function<String, Integer> getConverter() {
+    return Integer::parseInt;
+  }
+
+  @Override
+  public Integer getDefaultValue() {
+    return 0;
+  }
+}

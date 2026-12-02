@@ -26,12 +26,10 @@ import de.gematik.test.erezept.app.mobile.elements.BottomNav;
 import de.gematik.test.erezept.app.mobile.elements.MessageScreen;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
 
-@Slf4j
 @RequiredArgsConstructor
 public class OpenLatestMessage implements Task {
 
@@ -39,12 +37,15 @@ public class OpenLatestMessage implements Task {
   public <T extends Actor> void performAs(T actor) {
     val app = SafeAbility.getAbility(actor, UseIOSApp.class);
 
+    // Note: it can take a while to display the pharmacy messages
+    app.pauseApp();
+
     app.tap(BottomNav.MESSAGES_BUTTON);
     var messageElement = ListPageElement.forElement(MessageScreen.MESSAGES_LIST, 0);
     app.tap(messageElement);
 
     // if this is a message from E-Rezept App Team -> open the second message
-    if (app.isDisplayed(MessageScreen.E_REZEPT_APP_TEAM_TITLE)) {
+    if (app.isDisplayed(MessageScreen.E_REZEPT_APP_TEAM_MESSAGE)) {
       app.tap(MessageScreen.BACK_TO_MESSAGE_SCREEN);
       messageElement = ListPageElement.forElement(MessageScreen.MESSAGES_LIST, 1);
       app.tap(messageElement);

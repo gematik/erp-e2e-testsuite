@@ -1,4 +1,4 @@
-FROM nginx:1.31.1-alpine-slim
+FROM nginx:alpine-slim
 
 ARG COMMIT_HASH
 ARG VERSION

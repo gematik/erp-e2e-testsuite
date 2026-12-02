@@ -27,7 +27,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import de.gematik.bbriccs.utils.ResourceLoader;
 import de.gematik.test.core.expectations.requirements.CoverageReporter;
-import de.gematik.test.erezept.abilities.TSLAbility;
+import de.gematik.test.erezept.abilities.TslAbility;
 import de.gematik.test.erezept.actions.rawhttpactions.GetTslList;
 import kong.unirest.core.Unirest;
 import kong.unirest.core.UnirestInstance;
@@ -54,7 +54,7 @@ class GetTslListTest {
     val actor = OnStage.theActor("Leonie");
     UnirestInstance client = Unirest.spawnInstance();
     client.config().defaultBaseUrl(wiremockExtension.baseUrl());
-    actor.can(new TSLAbility(client, "/ECC-RSA_TSL-ref.xml"));
+    actor.can(new TslAbility(client, "/ECC-RSA_TSL-ref.xml"));
   }
 
   @AfterEach

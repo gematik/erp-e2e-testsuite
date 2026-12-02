@@ -24,6 +24,8 @@ import de.gematik.test.erezept.ErpInteraction;
 import de.gematik.test.erezept.actions.ErpAction;
 import de.gematik.test.erezept.client.usecases.SubscriptionPostCommand;
 import lombok.RequiredArgsConstructor;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import org.hl7.fhir.r4.model.Subscription;
 
@@ -33,11 +35,13 @@ public class PostSubscription extends ErpAction<Subscription> {
   private final String criteria;
 
   @Override
+  @Step("{0} erstellt eine Subscription mit dem Filter #criteria")
   public ErpInteraction<Subscription> answeredBy(Actor actor) {
     return performCommandAs(new SubscriptionPostCommand(criteria), actor);
   }
 
   public static PostSubscription withCriteria(String criteria) {
-    return new PostSubscription(criteria);
+    return new Instrumented.InstrumentedBuilder<>(PostSubscription.class, new Object[] {criteria})
+        .newInstance();
   }
 }

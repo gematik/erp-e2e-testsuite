@@ -21,9 +21,9 @@
 package de.gematik.test.core.expectations.verifier.pki;
 
 import de.gematik.bbriccs.konnektor.SoftKonVerifier;
+import de.gematik.bbriccs.pki.OcspBodyWrapper;
 import de.gematik.test.core.expectations.requirements.ErpAfos;
 import de.gematik.test.core.expectations.verifier.VerificationStep;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.OCSPBodyWrapper;
 import de.gematik.test.erezept.fhir.r4.erp.ErxAcceptBundle;
 import eu.europa.esig.dss.spi.x509.revocation.ocsp.OCSPToken;
 import java.util.Arrays;
@@ -36,20 +36,20 @@ public class OCSPRespVerifier {
     throw new AssertionError("do not instantiate!");
   }
 
-  public static VerificationStep<OCSPBodyWrapper> ocspResponseStatusIsGood() {
-    Predicate<OCSPBodyWrapper> predicate =
+  public static VerificationStep<OcspBodyWrapper> ocspResponseStatusIsGood() {
+    Predicate<OcspBodyWrapper> predicate =
         bW -> bW.getStatus().getIntValue() == OCSPResponseStatus.SUCCESSFUL;
     val step =
-        new VerificationStep.StepBuilder<OCSPBodyWrapper>(
+        new VerificationStep.StepBuilder<OcspBodyWrapper>(
             ErpAfos.A_24467.getRequirement(),
             "Der OcspResponse hat den CertStatus NULL oder Successful");
     return step.predicate(predicate).accept();
   }
 
-  public static VerificationStep<OCSPBodyWrapper> responseContainsDescription(String description) {
-    Predicate<OCSPBodyWrapper> predicate = bW -> bW.bodyAsString().contains(description);
+  public static VerificationStep<OcspBodyWrapper> responseContainsDescription(String description) {
+    Predicate<OcspBodyWrapper> predicate = bW -> bW.bodyAsString().contains(description);
     val step =
-        new VerificationStep.StepBuilder<OCSPBodyWrapper>(
+        new VerificationStep.StepBuilder<OcspBodyWrapper>(
             ErpAfos.A_24467.getRequirement(),
             "Der OcspResponse im String Body enthält nicht den Inhalt: " + description);
     return step.predicate(predicate).accept();
@@ -63,7 +63,7 @@ public class OCSPRespVerifier {
     val step =
         new VerificationStep.StepBuilder<ErxAcceptBundle>(
             ErpAfos.A_20159.getRequirement(), "Die QES enthält keine oder ungültige OcspResponses");
-    return step.predicate(hasOcspTokens).predicate(verifyOcspTokens).accept();
+    return step.predicate(hasOcspTokens.and(verifyOcspTokens)).accept();
   }
 
   public static VerificationStep<ErxAcceptBundle> replacedOcspResp(OCSPToken originOcspToken) {

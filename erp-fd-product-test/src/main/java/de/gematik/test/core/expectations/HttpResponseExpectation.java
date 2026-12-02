@@ -114,9 +114,12 @@ public class HttpResponseExpectation<T> {
       verificationNote.append("(keine Anforderungen)");
     }
 
+    val actualName =
+        format("{0} {1} Response", actual.getStatus(), actual.getRequestSummary().getHttpMethod());
+    val expectedTypeName = expectedPayloadType.getSimpleName();
     return format(
         "Erwartung {0} für {1} mit expectedType {2}",
-        verificationNote, actual, expectedPayloadType);
+        verificationNote, actualName, expectedTypeName);
   }
 
   private List<String> getDistinctRequirementIds() {

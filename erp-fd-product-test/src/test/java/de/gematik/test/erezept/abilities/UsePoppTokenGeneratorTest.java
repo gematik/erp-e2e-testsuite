@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-import de.gematik.bbriccs.crypto.certificate.ProfessionOid;
+import de.gematik.bbriccs.oid.ProfessionOid;
 import de.gematik.bbriccs.popp.PoppTokenGenerator;
 import de.gematik.bbriccs.popp.PoppTokenGenerator.TokenGenerationRequest;
 import de.gematik.bbriccs.smartcards.Egk;

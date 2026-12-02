@@ -22,6 +22,7 @@ package de.gematik.test.erezept.eml.fhir.r4;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import de.gematik.bbriccs.fhir.de.DeBasisProfilCodeSystem;
 import de.gematik.bbriccs.fhir.de.value.ASK;
 import de.gematik.bbriccs.fhir.de.value.ATC;
 import de.gematik.bbriccs.utils.ResourceLoader;
@@ -147,5 +148,52 @@ class EpaMedicationTest extends EpaFhirParsingTest {
             new Medication.MedicationIngredientComponent()
                 .setItem(new CodeableConcept().addCoding(ASK.from("123").asCoding())));
     assertTrue(med.getIngredientAtcList().isEmpty());
+  }
+
+  @Test
+  void shouldGetCodingsFromContainedMedication() {
+    val med = buildGemErpKbpMedication();
+    assertTrue(med.getContainedPharmaceuticalProducts().getFirst().getAtc().isPresent());
+    val contMed = med.getContainedPharmaceuticalProducts();
+    assertEquals(2, contMed.size());
+    assertEquals("86751942", contMed.getFirst().getAtc().get().getValue());
+    assertEquals("58764129", contMed.getLast().getAtc().get().getValue());
+  }
+
+  @Test
+  void shouldGetNoContainedMedications() {
+    val med = askMedication;
+    val containedMedications = med.getContainedPharmaceuticalProducts();
+    assertTrue(containedMedications.isEmpty());
+  }
+
+  private static EpaMedication buildGemErpKbpMedication() {
+    val contained1 =
+        buildContainedPharmaceuticalProduct("95443e05-0a7e-455b-8aea-1d9ce9ad88a2", "86751942");
+    val contained2 =
+        buildContainedPharmaceuticalProduct("fd9cce03-9873-4417-b676-9c396e6ad74b", "58764129");
+
+    val med = new EpaMedication();
+    med.setId("21e8f72c-b27e-488e-b004-0a4c04671ca0");
+    med.getMeta()
+        .addProfile("https://gematik.de/fhir/erp/StructureDefinition/GEM_ERP_PR_Medication|1.5");
+    med.addContained(contained1);
+    med.addContained(contained2);
+    med.addExtension(EpaMedicationStructDef.VACCINE_EXT.asBooleanExtension(false));
+
+    return med;
+  }
+
+  private static EpaMedication buildContainedPharmaceuticalProduct(String id, String atcCode) {
+    val contained = new EpaMedication();
+    contained.setId(id);
+    contained.getMeta().addProfile(EpaMedicationStructDef.PHARMACEUTICAL_PROD.getCanonicalUrl());
+    contained
+        .getCode()
+        .addCoding()
+        .setSystem(DeBasisProfilCodeSystem.ATC.getCanonicalUrl())
+        .setVersion("2026")
+        .setCode(atcCode);
+    return contained;
   }
 }

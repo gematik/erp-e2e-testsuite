@@ -77,7 +77,7 @@ class HttpResponseExpectationTest {
     wiremockExtension.stubFor(
         get(urlEqualTo("/OCSPList")).willReturn(aResponse().withHeader("1", "2").withStatus(200)));
 
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
     val exp =
         HttpResponseExpectation.expectFor(response, String.class)
             .responseWith(containsHeaderWith("1", "2", ErpAfos.A_19230))
@@ -91,7 +91,7 @@ class HttpResponseExpectationTest {
   void shouldHasResponseWithReturnCode() {
     val actor = OnStage.theActor("Leonie");
     wiremockExtension.stubFor(get(urlEqualTo("/OCSPList")).willReturn(aResponse().withStatus(200)));
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
     val expectation =
         HttpResponseExpectation.expectFor(response)
             .hasResponseWith(returnCode(200))
@@ -106,7 +106,7 @@ class HttpResponseExpectationTest {
   void shouldThrowException() {
     val actor = OnStage.theActor("Leonie");
     wiremockExtension.stubFor(get(urlEqualTo("/OCSPList")).willReturn(aResponse().withStatus(210)));
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
     val expectation =
         HttpResponseExpectation.expectFor(response, String.class)
             .hasResponseWith(returnCode(200))
@@ -127,7 +127,7 @@ class HttpResponseExpectationTest {
   void shouldBuildString() {
     val actor = OnStage.theActor("Leonie");
     wiremockExtension.stubFor(get(urlEqualTo("/OCSPList")).willReturn(aResponse().withStatus(210)));
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
     val expectation = HttpResponseExpectation.expectFor(response).hasResponseWith(returnCode(200));
     val res = expectation.toString();
     assertTrue(res.contains("Erwartung (A_"));

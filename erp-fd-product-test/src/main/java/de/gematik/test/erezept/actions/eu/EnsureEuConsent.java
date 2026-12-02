@@ -32,6 +32,7 @@ import de.gematik.test.erezept.screenplay.abilities.ProvidePatientBaseData;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
 import org.hl7.fhir.r4.model.Bundle;
@@ -72,6 +73,7 @@ public class EnsureEuConsent implements Task {
   }
 
   public static EnsureEuConsent shouldBeSet(boolean value) {
-    return new EnsureEuConsent(value);
+    return new Instrumented.InstrumentedBuilder<>(EnsureEuConsent.class, new Object[] {value})
+        .newInstance();
   }
 }

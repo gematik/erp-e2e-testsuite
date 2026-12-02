@@ -23,6 +23,7 @@ package de.gematik.test.core.expectations.verifier;
 import static java.text.MessageFormat.format;
 
 import de.gematik.test.core.expectations.requirements.ErpAfos;
+import de.gematik.test.core.expectations.requirements.ErpBfd;
 import de.gematik.test.core.expectations.requirements.RequirementsSet;
 import java.util.Arrays;
 import java.util.List;
@@ -126,6 +127,25 @@ public class OperationOutcomeVerifier {
     val step =
         new VerificationStep.StepBuilder<OperationOutcome>(
             req.getRequirement(), format(EXPECTATION_TEMPLATE, texts));
+    return step.predicate(predicate).accept();
+  }
+
+  public static VerificationStep<OperationOutcome> hasNoLeadingOrTrailingWhitespaces() {
+    Predicate<String> isClean =
+        text -> text == null || (!text.startsWith(" ") && !text.endsWith(" "));
+
+    Predicate<OperationOutcome> predicate =
+        oo ->
+            oo.getIssue().stream()
+                .allMatch(
+                    issue ->
+                        isClean.test(issue.getDetails().getText())
+                            && isClean.test(issue.getDiagnostics()));
+
+    val step =
+        new VerificationStep.StepBuilder<OperationOutcome>(
+            ErpBfd.B_FD_1730.getRequirement(),
+            "es dürfen keine Tailing Whitespaces in den Details / Diagnostics enthalten sein");
     return step.predicate(predicate).accept();
   }
 }

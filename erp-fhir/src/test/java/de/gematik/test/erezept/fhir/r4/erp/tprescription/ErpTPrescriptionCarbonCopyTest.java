@@ -24,6 +24,9 @@ import static de.gematik.test.erezept.fhir.valuesets.eu.EuPartNaming.DISPENSEINF
 import static org.junit.jupiter.api.Assertions.*;
 
 import de.gematik.bbriccs.fhir.coding.exceptions.MissingFieldException;
+import de.gematik.test.erezept.eml.fhir.builder.componentbuilder.dgmp.DosageDgMPBuilder;
+import de.gematik.test.erezept.eml.fhir.builder.componentbuilder.dgmp.UnitsOfTimeDE;
+import de.gematik.test.erezept.eml.fhir.valuesets.BmpDosiereinheit;
 import de.gematik.test.erezept.fhir.profiles.definitions.GemErpTPrescStructDef;
 import de.gematik.test.erezept.fhir.profiles.systems.ErpWorkflowNamingSystem;
 import de.gematik.test.erezept.fhir.profiles.version.TPrescrVersion;
@@ -33,6 +36,7 @@ import java.util.List;
 import lombok.val;
 import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.Parameters;
+import org.hl7.fhir.r4.model.Timing;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -60,6 +64,16 @@ class ErpTPrescriptionCarbonCopyTest extends ErpFhirParsingTest {
                 new Parameters.ParametersParameterComponent()
                     .setName("prescriptionId")
                     .setValue(ErpWorkflowNamingSystem.PRESCRIPTION_ID.asIdentifier("123"))));
+    val dosage =
+        DosageDgMPBuilder.dosageWhenEntry(
+            2,
+            BmpDosiereinheit.MIO_E,
+            List.of(Timing.EventTiming.MORN, Timing.EventTiming.EVE),
+            12.5,
+            UnitsOfTimeDE.JAHR,
+            2,
+            Timing.UnitsOfTime.WK,
+            List.of(Timing.DayOfWeek.TUE, Timing.DayOfWeek.THU));
 
     erpTPrescriptionCarbonCopy
         .getParameter("rxDispensation")
@@ -73,7 +87,19 @@ class ErpTPrescriptionCarbonCopyTest extends ErpFhirParsingTest {
                                 .setName("medication")
                                 .setResource(
                                     new ErpTPrescriptionMedication()
-                                        .setForm(Darreichungsform.PUE.asCodeableConcept()))))));
+                                        .setForm(Darreichungsform.PUE.asCodeableConcept())),
+                            new Parameters.ParametersParameterComponent()
+                                .setName("medicationDispense")
+                                .setResource(
+                                    new ErpCarbonCopyMediDispense()
+                                        .addDosageInstruction(dosage))))));
+  }
+
+  @Test
+  void shouldGetDosageFromDispensation() {
+    assertNotNull(erpTPrescriptionCarbonCopy.getMedicationDispense().getDosageInstruction());
+    assertEquals(
+        1, erpTPrescriptionCarbonCopy.getMedicationDispense().getDosageInstruction().size());
   }
 
   @Test

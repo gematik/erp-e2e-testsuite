@@ -26,7 +26,6 @@ public enum ErpBfd implements RequirementsSet {
   B_FD_1357(
       "B_FD-1357", "C_12295 E-Rezept: Verordnungen zu Lasten sonstiger Kostenträger ermöglichen"),
   B_FD_1506("B_FD-1506", "Patch Task schlägt mit HTTP 500 fehl - PatchTaskHandler.cxx:50"),
-
   B_FD_1661(
       "B_FD-1661",
       "Dosierungstext: Unterschied 'nachts' und 'zur Nacht',"
@@ -48,7 +47,12 @@ public enum ErpBfd implements RequirementsSet {
   B_FD_1709(
       "B-FD_1709",
       "C_12901 E-Rezept-Fachdienst: Optimierung der Transformation der Telematik-ID im"
-          + " E-Rezept-Fachdienst");
+          + " E-Rezept-Fachdienst"),
+  B_FD_1730("B_FD-1730", "Tailing Whitespace in OperationOutcome:: ANFERP-4246"),
+  B_FD_1754(
+      "B_FD-1754",
+      "Fehlende Version in Medication.code:atc für contained medications durch FD ergänzen"),
+  ;
 
   @Getter private final Requirement requirement;
 

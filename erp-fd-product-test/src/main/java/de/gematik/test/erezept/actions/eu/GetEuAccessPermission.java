@@ -28,13 +28,16 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
+// constructor is instrumented instantiated
+@AllArgsConstructor(access = AccessLevel.PROTECTED)
 public class GetEuAccessPermission extends ErpAction<EuAccessPermission> {
 
   public static GetEuAccessPermission forOneSelf() {
-    return new GetEuAccessPermission();
+    return new Instrumented.InstrumentedBuilder<>(GetEuAccessPermission.class, new Object[] {})
+        .newInstance();
   }
 
   @Step("{0} ruft seine EU-Zugriffsberechtigung ab")

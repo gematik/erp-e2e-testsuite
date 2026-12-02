@@ -22,8 +22,9 @@ package de.gematik.test.erezept.actions.trezept;
 
 import static de.gematik.test.core.expectations.verifier.tprescriptionverifier.CarbonCopyVerifier.*;
 
+import de.gematik.test.core.expectations.verifier.VerificationStep;
 import de.gematik.test.core.expectations.verifier.tprescriptionverifier.CarbonCopyVerifier;
-import de.gematik.test.erezept.common.screenplay.abilities.UseTheErpClient;
+import de.gematik.test.erezept.abilities.UseTheTRegisterMockClient;
 import de.gematik.test.erezept.fhir.r4.erp.ErxMedicationDispense;
 import de.gematik.test.erezept.fhir.r4.erp.ErxMedicationDispenseBundle;
 import de.gematik.test.erezept.fhir.r4.erp.GemErpMedication;
@@ -34,43 +35,78 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
-import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Performable;
 import org.apache.commons.lang3.tuple.Pair;
 
-@Slf4j
 public class VerifyTRegisterCarbonCopy implements Performable {
 
   private final List<TRegisterLog> logs;
   private final PrescriptionId prescriptionId;
   private final ErxMedicationDispenseBundle medDispenseBundle;
-  private Boolean shouldCheckAuthHeadder = false;
+  private final List<VerificationStep<ErpTPrescriptionCarbonCopy>> additionalVerifiers;
+  boolean shouldCheckAuthHeader = false;
 
-  private VerifyTRegisterCarbonCopy(
+  /**
+   * DO NOT USE THIS CONSTRUCTOR DIRECTLY. Use the static factory method {@link
+   * VerifyTRegisterCarbonCopy#from(List, PrescriptionId, ErxMedicationDispenseBundle, boolean)}
+   */
+  public VerifyTRegisterCarbonCopy(
       List<TRegisterLog> logs,
       PrescriptionId prescriptionId,
       @Nullable ErxMedicationDispenseBundle medDispenseBundle,
-      @Nullable Boolean checkAuthHeadder) {
+      @Nullable List<VerificationStep<ErpTPrescriptionCarbonCopy>> additionalVerifiers,
+      boolean checkAuthHeader) {
     this.logs = logs;
     this.prescriptionId = prescriptionId;
     this.medDispenseBundle = medDispenseBundle;
-    this.shouldCheckAuthHeadder = checkAuthHeadder;
+    this.additionalVerifiers = additionalVerifiers;
+    this.shouldCheckAuthHeader = checkAuthHeader;
   }
 
+  /**
+   * Verifies that the access token is present in the T-Register logs.
+   *
+   * @return this instance of VerifyTRegisterCarbonCopy for method chaining.
+   */
   public VerifyTRegisterCarbonCopy checkAccessToken() {
     CarbonCopyVerifier.checkPresenceAccessToken().getPredicate().test(logs);
     return this;
   }
 
+  /**
+   * Verifies that the access token is present in the T-Register logs.
+   *
+   * @param shouldCheckAuthHeader if true, the access token will be checked.
+   * @return this instance of VerifyTRegisterCarbonCopy for method chaining.
+   */
   public static VerifyTRegisterCarbonCopy from(
       List<TRegisterLog> logs,
       PrescriptionId prescriptionId,
       ErxMedicationDispenseBundle medDisp,
-      @Nullable Boolean shouldCheckAuthHeadder) {
-    return new VerifyTRegisterCarbonCopy(logs, prescriptionId, medDisp, shouldCheckAuthHeadder);
+      boolean shouldCheckAuthHeader) {
+    return Instrumented.instanceOf(VerifyTRegisterCarbonCopy.class)
+        .withProperties(logs, prescriptionId, medDisp, null, shouldCheckAuthHeader);
+  }
+
+  /**
+   * Verifies that the access token is present in the T-Register logs.
+   *
+   * @param shouldCheckAuthHeader if true, the access token will be checked.
+   * @param additionalVerifiers list of additional verifiers to be applied to the carbon copy.
+   * @return this instance of VerifyTRegisterCarbonCopy for method chaining.
+   */
+  public static VerifyTRegisterCarbonCopy from(
+      List<TRegisterLog> logs,
+      PrescriptionId prescriptionId,
+      ErxMedicationDispenseBundle medDisp,
+      List<VerificationStep<ErpTPrescriptionCarbonCopy>> additionalVerifiers,
+      boolean shouldCheckAuthHeader) {
+    return Instrumented.instanceOf(VerifyTRegisterCarbonCopy.class)
+        .withProperties(logs, prescriptionId, medDisp, additionalVerifiers, shouldCheckAuthHeader);
   }
 
   @Override
@@ -81,7 +117,7 @@ public class VerifyTRegisterCarbonCopy implements Performable {
     if (logs == null || logs.isEmpty()) {
       throw new AssertionError("No carbon copy found in T-Register");
     }
-    val httpRequest = logs.get(0).request();
+    val httpRequest = logs.getFirst().request();
     val body = httpRequest.bodyAsString();
 
     Optional.ofNullable(medDispenseBundle)
@@ -89,13 +125,12 @@ public class VerifyTRegisterCarbonCopy implements Performable {
             medDispBundle -> {
               val carbCopy =
                   actor
-                      .abilityTo(UseTheErpClient.class)
-                      .getFhir()
+                      .abilityTo(UseTheTRegisterMockClient.class)
+                      .getFhirCodec()
                       .decode(ErpTPrescriptionCarbonCopy.class, body);
 
               List<Pair<ErxMedicationDispense, GemErpMedication>> medDisp =
                   medDispenseBundle.getDispensePairBy(prescriptionId);
-
               val verifiers =
                   new ArrayList<>(
                       List.of(
@@ -104,9 +139,10 @@ public class VerifyTRegisterCarbonCopy implements Performable {
                           checkPrescriptionId(medDisp),
                           checkDarreichungsformInPrescription(medDisp),
                           checkDarreichungsformInDispensation(medDisp)));
+              Optional.ofNullable(additionalVerifiers).ifPresent(verifiers::addAll);
               verifiers.forEach(v -> v.apply(carbCopy));
             });
-    if (Boolean.TRUE.equals(shouldCheckAuthHeadder)) {
+    if (shouldCheckAuthHeader) {
       checkAccessToken();
     }
   }

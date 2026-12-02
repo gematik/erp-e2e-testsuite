@@ -35,6 +35,7 @@ import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @AllArgsConstructor
@@ -81,7 +82,9 @@ public class EuGrantConsent extends ErpAction<EuConsent> {
     }
 
     public EuGrantConsent withConsent(EuConsent consent) {
-      return new EuGrantConsent(consent, kvnr, ensureConsentIsUnset);
+      return new Instrumented.InstrumentedBuilder<>(
+              EuGrantConsent.class, new Object[] {consent, kvnr, ensureConsentIsUnset})
+          .newInstance();
     }
 
     public EuGrantConsentBuilder withKvnr(KVNR kvnr) {

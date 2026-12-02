@@ -64,7 +64,7 @@ class GetOcspListResponseTest {
     val rawHttpAbility = new RawHttpAbility(client);
     actor.can(rawHttpAbility);
     wiremockExtension.stubFor(get(urlEqualTo("/OCSPList")).willReturn(aResponse().withStatus(200)));
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
     assertEquals(200, response.getStatus());
   }
 }

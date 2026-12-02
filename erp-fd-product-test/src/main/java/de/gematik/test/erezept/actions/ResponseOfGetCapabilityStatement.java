@@ -23,12 +23,14 @@ package de.gematik.test.erezept.actions;
 import de.gematik.test.erezept.ErpInteraction;
 import de.gematik.test.erezept.client.usecases.GetCapabilityStatementCommand;
 import de.gematik.test.erezept.fhir.r4.erp.ErxCapabilityStatement;
+import net.serenitybdd.annotations.Step;
 import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 public class ResponseOfGetCapabilityStatement extends ErpAction<ErxCapabilityStatement> {
 
   @Override
+  @Step("{0} ruft die CapabilityStatement vom Backend ab")
   public ErpInteraction<ErxCapabilityStatement> answeredBy(Actor actor) {
     return this.performCommandAs(new GetCapabilityStatementCommand(), actor);
   }

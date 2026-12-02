@@ -23,9 +23,9 @@ package de.gematik.test.core.expectations.verifier.pki;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import de.gematik.bbriccs.pki.TslListWrapper;
 import de.gematik.bbriccs.utils.ResourceLoader;
 import de.gematik.pki.gemlibpki.commons.tsl.TslConverter;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.TslListWrapper;
 import lombok.val;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

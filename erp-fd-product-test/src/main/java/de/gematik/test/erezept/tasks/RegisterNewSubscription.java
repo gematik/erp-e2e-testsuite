@@ -35,12 +35,15 @@ import lombok.AllArgsConstructor;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Question;
 import org.hl7.fhir.r4.model.PrimitiveType;
 import org.hl7.fhir.r4.model.Subscription;
 
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
+// constructor is instrumented instantiated
+@AllArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
 public class RegisterNewSubscription implements Question<Boolean> {
 
@@ -50,6 +53,7 @@ public class RegisterNewSubscription implements Question<Boolean> {
 
   @SneakyThrows
   @Override
+  @Step("{0} registriert eine neue Subscription für #criteria")
   public Boolean answeredBy(Actor actor) {
 
     val useSubscriptionService = SafeAbility.getAbility(actor, UseSubscriptionService.class);
@@ -118,6 +122,9 @@ public class RegisterNewSubscription implements Question<Boolean> {
   public static RegisterNewSubscription forCriteria(
       String criteria, String subscriptionServiceUrl, UnaryOperator<String> idpManipulator) {
 
-    return new RegisterNewSubscription(criteria, subscriptionServiceUrl, idpManipulator);
+    return new Instrumented.InstrumentedBuilder<>(
+            RegisterNewSubscription.class,
+            new Object[] {criteria, subscriptionServiceUrl, idpManipulator})
+        .newInstance();
   }
 }

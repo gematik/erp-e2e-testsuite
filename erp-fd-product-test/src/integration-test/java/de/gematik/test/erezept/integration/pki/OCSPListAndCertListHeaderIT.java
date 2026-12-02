@@ -67,7 +67,7 @@ class OCSPListAndCertListHeaderIT extends ErpTest {
     PrescriptionServiceVersion currentVersion =
         PrescriptionServiceVersion.from(cs.getSoftwareVersion());
 
-    val r = patientActor.asksFor(new GetOcspListResponse());
+    val r = patientActor.asksFor(GetOcspListResponse.fromBackend());
 
     if (currentVersion.isBetween(
         PrescriptionServiceVersion.V_1_19_0, PrescriptionServiceVersion.V_1_20_0)) {
@@ -105,7 +105,7 @@ class OCSPListAndCertListHeaderIT extends ErpTest {
     PrescriptionServiceVersion currentVersion =
         PrescriptionServiceVersion.from(cs.getSoftwareVersion());
 
-    val r = patientActor.asksFor(new GetCertListResponse());
+    val r = patientActor.asksFor(GetCertListResponse.fromBackend());
 
     if (currentVersion.isBetween(
         PrescriptionServiceVersion.V_1_19_0, PrescriptionServiceVersion.V_1_20_0)) {
@@ -137,7 +137,7 @@ class OCSPListAndCertListHeaderIT extends ErpTest {
 
     this.config.equipWithRawHttp(patientActor);
 
-    val r = patientActor.asksFor(new GetOcspListResponse());
+    val r = patientActor.asksFor(GetOcspListResponse.fromBackend());
 
     patientActor.attemptsTo(
         VerifyRawHttp.that(r, String.class)
@@ -156,7 +156,7 @@ class OCSPListAndCertListHeaderIT extends ErpTest {
 
     this.config.equipWithRawHttp(patientActor);
 
-    val r = patientActor.asksFor(new GetCertListResponse());
+    val r = patientActor.asksFor(GetCertListResponse.fromBackend());
 
     patientActor.attemptsTo(
         VerifyRawHttp.that(r, String.class)

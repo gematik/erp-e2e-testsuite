@@ -28,22 +28,24 @@ import org.junit.jupiter.api.Test;
 class MessageScreenTest {
   @Test
   void shouldHaveIOSLocators() {
-    assertEquals(AppiumBy.name("ord_txt_list"), MessageScreen.MESSAGES_LIST.getIosLocator().get());
     assertEquals(
-        AppiumBy.accessibilityId("ord_detail_txt_med_list"),
-        MessageScreen.PRESCRIPTION_LIST.getIosLocator().get());
+        AppiumBy.accessibilityId("ord_txt_list_item"),
+        MessageScreen.MESSAGES_LIST.getIosLocator().get());
+    assertEquals(
+        AppiumBy.accessibilityId("msg_txt_chips"),
+        MessageScreen.PRESCRIPTION_ELEMENT.getIosLocator().get());
     assertEquals(
         AppiumBy.name("Nachrichten"), MessageScreen.BACK_TO_MESSAGE_SCREEN.getIosLocator().get());
     assertEquals(
-        AppiumBy.name("E-Rezept App Team"),
-        MessageScreen.E_REZEPT_APP_TEAM_TITLE.getIosLocator().get());
+        AppiumBy.name("Ihr E-Rezept App Team"),
+        MessageScreen.E_REZEPT_APP_TEAM_MESSAGE.getIosLocator().get());
   }
 
   @Test
   void shouldNotHaveAndroidLocators() {
     assertNull(MessageScreen.MESSAGES_LIST.getAndroidLocator().get());
-    assertNull(MessageScreen.PRESCRIPTION_LIST.getAndroidLocator().get());
+    assertNull(MessageScreen.PRESCRIPTION_ELEMENT.getAndroidLocator().get());
     assertNull(MessageScreen.BACK_TO_MESSAGE_SCREEN.getAndroidLocator().get());
-    assertNull(MessageScreen.E_REZEPT_APP_TEAM_TITLE.getAndroidLocator().get());
+    assertNull(MessageScreen.E_REZEPT_APP_TEAM_MESSAGE.getAndroidLocator().get());
   }
 }

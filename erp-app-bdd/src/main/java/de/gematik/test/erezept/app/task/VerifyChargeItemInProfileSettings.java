@@ -21,7 +21,6 @@
 package de.gematik.test.erezept.app.task;
 
 import de.gematik.test.erezept.app.abilities.UseIOSApp;
-import de.gematik.test.erezept.app.mobile.elements.ChargeItemDrawer;
 import de.gematik.test.erezept.app.mobile.elements.ChargeItemScreen;
 import de.gematik.test.erezept.client.usecases.ChargeItemGetByIdCommand;
 import de.gematik.test.erezept.common.screenplay.abilities.ManageDataMatrixCodes;
@@ -45,12 +44,10 @@ public class VerifyChargeItemInProfileSettings implements Task {
     val dmcAbility = SafeAbility.getAbility(actor, ManageDataMatrixCodes.class);
     val dmc = DequeStrategy.FIFO.chooseFrom(dmcAbility.chooseStack(DmcStack.ACTIVE));
 
-    if (fromChargeItemDrawer) {
-      app.tap(ChargeItemDrawer.OPEN_CHARGE_ITEM_OVERVIEW_BUTTON);
+    if (!fromChargeItemDrawer) {
+      app.waitUntilElementIsVisible(ChargeItemScreen.CHARGE_ITEM_LIST_HEADER_TEXT_FIELD);
+      app.tap(ChargeItemScreen.CHARGE_ITEM_LIST_ELEMENT);
     }
-
-    app.waitUntilElementIsVisible(ChargeItemScreen.CHARGE_ITEM_LIST_HEADER_TEXT_FIELD);
-    app.tap(ChargeItemScreen.CHARGE_ITEM_LIST_ELEMENT);
 
     val erpResponse =
         erpClient.request(new ChargeItemGetByIdCommand(dmc.getTaskId().toPrescriptionId()));

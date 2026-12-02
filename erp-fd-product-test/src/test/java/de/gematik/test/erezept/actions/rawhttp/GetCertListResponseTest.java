@@ -66,7 +66,7 @@ class GetCertListResponseTest {
     String body = null;
     wiremockExtension.stubFor(
         get(urlEqualTo("/CertList")).willReturn(aResponse().withStatus(200).withBody(body)));
-    val response = assertDoesNotThrow(() -> actor.asksFor(new GetCertListResponse()));
+    val response = assertDoesNotThrow(() -> actor.asksFor(GetCertListResponse.fromBackend()));
     assertEquals(200, response.getStatus());
   }
 }

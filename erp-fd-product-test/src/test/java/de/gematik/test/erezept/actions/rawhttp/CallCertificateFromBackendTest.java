@@ -26,16 +26,15 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import de.gematik.bbriccs.pki.PkiCertificatesEnvelop;
 import de.gematik.bbriccs.utils.ResourceLoader;
 import de.gematik.test.core.annotations.TestcaseId;
 import de.gematik.test.core.expectations.requirements.CoverageReporter;
 import de.gematik.test.erezept.abilities.RawHttpAbility;
 import de.gematik.test.erezept.actions.rawhttpactions.CallCertificateFromBackend;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.PKICertificatesDTOEnvelop;
+import de.gematik.test.erezept.actions.rawhttpactions.Jackson3ObjectMapper;
 import kong.unirest.core.Unirest;
 import kong.unirest.core.UnirestInstance;
 import lombok.val;
@@ -87,10 +86,12 @@ class CallCertificateFromBackendTest {
   }
 
   @Test
-  void shouldMap() throws JsonProcessingException {
+  void shouldMap() {
     val respBody = ResourceLoader.readFileFromResource(CERT_BODY_PATH);
-    val mapper = new ObjectMapper();
-    val content = mapper.readValue(respBody, PKICertificatesDTOEnvelop.class);
+    // Note: use the custom Jackson3ObjectMapper here because this is the one used by the
+    // RawHttpAbility
+    val mapper = new Jackson3ObjectMapper();
+    val content = mapper.readValue(respBody, PkiCertificatesEnvelop.class);
     assertFalse(content.getAddRoots().isEmpty());
     assertFalse(content.getCaCerts().isEmpty());
   }

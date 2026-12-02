@@ -135,7 +135,10 @@ class ErpClientFactoryTest {
   }
 
   private ErpClientFactory createFactory(EnvironmentConfiguration env) {
-    return ErpClientFactory.forEnvironment(env).withSmartcardArchive(sca).build();
+    return ErpClientFactory.forEnvironment(env)
+        .withSmartcardArchive(sca)
+        .preferPublicVauCertificate(true)
+        .build();
   }
 
   private DoctorConfiguration createDoctorConfiguration() {

@@ -26,6 +26,7 @@ import static de.gematik.test.core.expectations.verifier.CommunicationVerifier.p
 import static de.gematik.test.core.expectations.verifier.ErpResponseVerifier.returnCode;
 import static de.gematik.test.core.expectations.verifier.ErpResponseVerifier.returnCodeIsBetween;
 import static de.gematik.test.core.expectations.verifier.OperationOutcomeVerifier.operationOutcomeContainsInDetailText;
+import static de.gematik.test.erezept.actions.ErpInteractionPoller.getStpPollingByCommunicationMessage;
 import static java.text.MessageFormat.format;
 
 import de.gematik.bbriccs.fhir.de.valueset.InsuranceTypeDe;
@@ -52,6 +53,11 @@ import de.gematik.test.erezept.fhir.r4.erp.ErxTask;
 import de.gematik.test.erezept.fhir.values.json.CommunicationDisReqMessage;
 import de.gematik.test.erezept.fhir.values.json.CommunicationReplyMessage;
 import de.gematik.test.erezept.screenplay.util.PrescriptionAssignmentKind;
+import de.gematik.test.erezept.tasks.Reporter;
+import de.gematik.test.erezept.tasks.WaitAMoment;
+import de.gematik.test.erezept.toggle.CommunicationWaitToggle;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
@@ -70,13 +76,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 @Tag("Communication")
 class GetMessagesIT extends ErpTest {
 
-  private static final String SUT_RELEASE_VERSION_1_19 = "1.19";
-
-  @Actor(name = "Hanna Bäcker")
-  private PatientActor hanna;
+  private static final Integer WAITING_TIME = featureConf.getToggle(new CommunicationWaitToggle());
 
   @Actor(name = "Sina Hüllmann")
   private PatientActor sina;
+
+  @Actor(name = "Hanna Bäcker")
+  private PatientActor hanna;
 
   @Actor() private PatientActor randomPatient;
 
@@ -135,6 +141,13 @@ class GetMessagesIT extends ErpTest {
                 operationOutcomeContainsInDetailText(
                     "no Communication found for id", ErpAfos.A_19520))
             .isCorrect());
+
+    woodlandPharma.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
+
     val woodlandCommunications =
         woodlandPharma.performs(
             GetMessages.fromServerWith(
@@ -177,7 +190,11 @@ class GetMessagesIT extends ErpTest {
     val expectation = Math.min(50, countOfNewMessages + counterToSendMessages);
     sendMultipleDispenseRequestsAndCount(
         hanna, woodlandPharma, task, supplyOptionsType, counterToSendMessages);
-
+    woodlandPharma.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
     val getNewCommunicationSecond =
         woodlandPharma.performs(
             GetMessages.fromServerWith(CommunicationSearch.getNewCommunications()));
@@ -218,7 +235,11 @@ class GetMessagesIT extends ErpTest {
 
     woodlandPharma.attemptsTo(
         Verify.that(reqMessageResponse).withExpectedType().has(emptyReceivedElement()).isCorrect());
-
+    woodlandPharma.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
     val getReqMessageResponse =
         hanna.performs(GetMessage.byId(reqMessageResponse.getExpectedResponse()));
 
@@ -267,8 +288,11 @@ class GetMessagesIT extends ErpTest {
     val expactation = communicationCount + noOfSendMessages;
     sendMultipleReplyAndCount(airportApo, randomPatient, task, supplyOptionsType, noOfSendMessages);
 
-    // for the moment we need to wait a bit until the messages are ready to become available
-    TimeUnit.MILLISECONDS.sleep(500); // NOSONAR
+    randomPatient.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
 
     val updatedMessages =
         randomPatient.performs(
@@ -317,6 +341,11 @@ class GetMessagesIT extends ErpTest {
                     .supplyOptionsType(supplyOptionsType)
                     .hint("how much is the fish, now?")
                     .build()));
+    woodlandPharma.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
     val messagesFromSinaForSina =
         sina.performs(
             GetMessages.fromServerWith(
@@ -380,6 +409,12 @@ class GetMessagesIT extends ErpTest {
                                 .build(),
                             woodlandPharma)))
             .isFromExpectedType());
+
+    woodlandPharma.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
     val woodMessagesFromSina =
         woodlandPharma.performs(
             GetMessages.fromServerWith(
@@ -428,6 +463,11 @@ class GetMessagesIT extends ErpTest {
                                 + " patient, how are you? does the medicine takes an effect??")
                         .build()));
     val dispReqId = disRequest.getExpectedResponse().getIdPart();
+    sina.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
     val disReq2 = sina.performs(GetMessage.byId(new CommunicationGetByIdCommand(dispReqId)));
     sina.attemptsTo(
         Verify.that(disReq2).withExpectedType().has(emptyReceivedElement()).isCorrect());
@@ -470,7 +510,11 @@ class GetMessagesIT extends ErpTest {
         Verify.that(postDispRequest).withExpectedType().has(emptyReceivedElement()).isCorrect());
 
     val dispReqId = postDispRequest.getExpectedResponse().getIdPart();
-
+    sina.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
     val sinasGetDispReq = sina.performs(GetMessage.byId(dispReqId));
     sina.attemptsTo(
         Verify.that(sinasGetDispReq).withExpectedType().has(emptyReceivedElement()).isCorrect());
@@ -498,6 +542,12 @@ class GetMessagesIT extends ErpTest {
     val getReply1 = airportApo.performs(GetMessage.byId(postReply.getExpectedResponse()));
     airportApo.attemptsTo(
         Verify.that(getReply1).withExpectedType().has(emptyReceivedElement()).isCorrect());
+
+    sina.attemptsTo(
+        WaitAMoment.until(WAITING_TIME, TimeUnit.MILLISECONDS)
+            .becauseOf(
+                "for the moment we need to wait a bit until the messages are ready to become"
+                    + " available"));
 
     // make sure sina has fetched the message in between
     val getAllMessages =
@@ -553,42 +603,76 @@ class GetMessagesIT extends ErpTest {
     airportApo.performs(
         ClosePrescription.acceptedWith(airportApo.performs(AcceptPrescription.forTheTask(task))));
 
-    val capability =
-        airportApo.asksFor(new ResponseOfGetCapabilityStatement()).getExpectedResponse();
-
-    val version = capability.getSoftwareVersion();
-
     val communicationsOfPharmacy =
         airportApo.performs(GetMessage.byId(new CommunicationGetByIdCommand(dispReqId)));
 
     val communicationsOfPatient =
         sina.performs(GetMessage.byId(new CommunicationGetByIdCommand(dispReqId)));
 
-    if (version.equals(SUT_RELEASE_VERSION_1_19)) {
-      airportApo.attemptsTo(
-          Verify.that(communicationsOfPharmacy)
-              .withOperationOutcome(ErpAfos.A_20513)
-              .hasResponseWith(returnCode(404))
-              .isCorrect());
+    airportApo.attemptsTo(
+        Verify.that(communicationsOfPharmacy)
+            .withExpectedType(ErpAfos.A_20513)
+            .hasResponseWith(returnCode(200))
+            .isCorrect());
 
-      sina.attemptsTo(
-          Verify.that(communicationsOfPatient)
-              .withOperationOutcome(ErpAfos.A_20513)
-              .hasResponseWith(returnCode(404))
-              .isCorrect());
-    } else {
-      airportApo.attemptsTo(
-          Verify.that(communicationsOfPharmacy)
-              .withExpectedType(ErpAfos.A_20513)
-              .hasResponseWith(returnCode(200))
-              .isCorrect());
+    sina.attemptsTo(
+        Verify.that(communicationsOfPatient)
+            .withExpectedType(ErpAfos.A_20513)
+            .hasResponseWith(returnCode(200))
+            .isCorrect());
+  }
 
-      sina.attemptsTo(
-          Verify.that(communicationsOfPatient)
-              .withExpectedType(ErpAfos.A_20513)
-              .hasResponseWith(returnCode(200))
-              .isCorrect());
-    }
+  @Tag("Reporting")
+  @TestcaseId("ERP_COMMUNICATION_GET_10")
+  @ParameterizedTest(
+      name =
+          "[{index}] -> Ein {2}-Patient prüft, dass seine Nachrichten für {0} und"
+              + " Belieferungsoption {1} nach dem Senden durch die Apotheke möglichst schnell"
+              + " abrufbar sind!")
+  @DisplayName(
+      "Es wird geprüft, wie lange der ErpFD benötigt um eingestellte Communications zum Abruf"
+          + " bereit zu stellen")
+  @MethodSource("getCommunicationTestComposer")
+  void shouldMeasureTimeToGetCommunication(
+      PrescriptionAssignmentKind assignmentKind,
+      SupplyOptionsType supplyOptionsType,
+      InsuranceTypeDe insuranceType) {
+
+    randomPatient.changePatientInsuranceType(insuranceType);
+    val task = prescribe(assignmentKind, randomPatient);
+
+    sendMultipleReplyAndCount(airportApo, randomPatient, task, supplyOptionsType, 20);
+
+    val start = Instant.now();
+    val updatedMessages =
+        ErpInteractionPoller.builder()
+            .maxRetries(50)
+            .waitTimeInMilliSeconds(250)
+            .build()
+            .poll(
+                () ->
+                    randomPatient.performs(
+                        GetMessages.fromServerWith(CommunicationSearch.getNewCommunications())),
+                getStpPollingByCommunicationMessage(
+                    "Nachricht Nr. 19 zum testen des ErpFD bezüglich Communication:"));
+    val duration = Duration.between(start, Instant.now());
+
+    val result =
+        format(
+            "Polling der Communications ({0} / {1} / {2}) bis Nachricht Nr. 19 (20 von 20)"
+                + " verfügbar war dauerte {3} ms",
+            assignmentKind, supplyOptionsType, insuranceType, duration.toMillis());
+
+    randomPatient.attemptsTo(Reporter.submitInformation(result));
+
+    randomPatient.attemptsTo(
+        Verify.that(updatedMessages)
+            .withExpectedType()
+            .hasResponseWith(returnCode(200))
+            .and(
+                containsCommunicationMessage(
+                    "Nachricht Nr. 19 zum testen des ErpFD bezüglich Communication:"))
+            .isCorrect());
   }
 
   private ErxTask prescribe(PrescriptionAssignmentKind assignmentKind, PatientActor actor) {

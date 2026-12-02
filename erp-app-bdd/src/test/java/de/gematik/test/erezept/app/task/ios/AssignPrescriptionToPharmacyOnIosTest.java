@@ -32,7 +32,6 @@ import de.gematik.bbriccs.rest.fd.FhirBResponse;
 import de.gematik.bbriccs.smartcards.SmartcardArchive;
 import de.gematik.test.erezept.app.abilities.UseIOSApp;
 import de.gematik.test.erezept.app.exceptions.AppStateMissmatchException;
-import de.gematik.test.erezept.app.mobile.ListPageElement;
 import de.gematik.test.erezept.app.mobile.PlatformType;
 import de.gematik.test.erezept.app.mobile.elements.*;
 import de.gematik.test.erezept.client.ErpClient;
@@ -54,7 +53,6 @@ import de.gematik.test.erezept.fhir.values.PrescriptionId;
 import de.gematik.test.erezept.fhir.values.TaskId;
 import de.gematik.test.erezept.screenplay.abilities.*;
 import de.gematik.test.erezept.screenplay.util.DmcPrescription;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import lombok.val;
 import net.serenitybdd.screenplay.actors.Cast;
@@ -63,11 +61,6 @@ import org.hl7.fhir.r4.model.Task;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-import org.openqa.selenium.Dimension;
-import org.openqa.selenium.Point;
-import org.openqa.selenium.WebElement;
 
 class AssignPrescriptionToPharmacyOnIosTest extends ErpFhirParsingTest {
 
@@ -146,16 +139,7 @@ class AssignPrescriptionToPharmacyOnIosTest extends ErpFhirParsingTest {
     when(app.getWebElementListLen(any(PrescriptionsViewElement.class))).thenReturn(1);
     when(app.getText(PrescriptionTechnicalInformation.TASKID)).thenReturn(taskId.getValue());
     when(app.getText(BottomNav.MESSAGES_BUTTON)).thenReturn("1 Objekt").thenReturn("2 Objekte");
-    // return a patient name that is 101 chars long -> it should get shortened
-    when(app.getText(PrescriptionDetails.ADDRESS_NAME_FIELD))
-        .thenReturn(
-            "Maximilian-Friedrich-Alexander-Johann-Theodore-Benediktus-Konstantin-Emmerich-Zacharias-Schwarzburger");
-
-    val mockedContactAddressNameInputElement = mock(WebElement.class);
-    when(mockedContactAddressNameInputElement.getLocation()).thenReturn(new Point(16, 312));
-    when(mockedContactAddressNameInputElement.getSize()).thenReturn(new Dimension(361, 59));
-    when(app.getWebElement(PrescriptionDetails.CONTACT_ADDRESS_NAME_INPUT))
-        .thenReturn(mockedContactAddressNameInputElement);
+    when(app.isDisplayed(MessageScreen.PRESCRIPTION_ELEMENT)).thenReturn(true);
 
     val action = AssignPrescriptionToPharmacyOnIos.fromStack("erste").toPharmacy(pharmacy);
     assertDoesNotThrow(() -> actor.attemptsTo(action));
@@ -238,8 +222,9 @@ class AssignPrescriptionToPharmacyOnIosTest extends ErpFhirParsingTest {
     when(app.getText(PrescriptionTechnicalInformation.TASKID)).thenReturn(taskId.getValue());
     // return "1 Objekt" before and after assigning the prescription -> should throw an exception
     when(app.getText(BottomNav.MESSAGES_BUTTON)).thenReturn("1 Objekt").thenReturn("1 Objekt");
+    when(app.isDisplayed(MessageScreen.PRESCRIPTION_ELEMENT)).thenReturn(true);
     // return a patient name that is exactly 100 chars long -> it should not get shortened
-    when(app.getText(PrescriptionDetails.ADDRESS_NAME_FIELD))
+    when(app.getText(OrderOverviewScreen.ADDRESS_NAME_FIELD))
         .thenReturn(
             "Maximilian-Friedrich-Alexander-Johann-Theodor-Benediktus-Konstantin-Emmerich-Zacharias-Schwarzburger");
     val action = AssignPrescriptionToPharmacyOnIos.fromStack("erste").toPharmacy(pharmacy);
@@ -288,8 +273,9 @@ class AssignPrescriptionToPharmacyOnIosTest extends ErpFhirParsingTest {
         .thenReturn(taskId.getValue())
         .thenReturn(PrescriptionId.random().getValue());
     when(app.getText(BottomNav.MESSAGES_BUTTON)).thenReturn("1 Objekt").thenReturn("2 Objekte");
+    when(app.isDisplayed(MessageScreen.PRESCRIPTION_ELEMENT)).thenReturn(true);
     // return a patient name that is exactly 100 chars long -> so it should not get shortened
-    when(app.getText(PrescriptionDetails.ADDRESS_NAME_FIELD))
+    when(app.getText(OrderOverviewScreen.ADDRESS_NAME_FIELD))
         .thenReturn(
             "Maximilian-Friedrich-Alexander-Johann-Theodor-Benediktus-Konstantin-Emmerich-Zacharias-Schwarzburger");
     val action = AssignPrescriptionToPharmacyOnIos.fromStack("erste").toPharmacy(pharmacy);
@@ -333,17 +319,13 @@ class AssignPrescriptionToPharmacyOnIosTest extends ErpFhirParsingTest {
     when(app.getText(PrescriptionTechnicalInformation.TASKID)).thenReturn(taskId.getValue());
     when(app.getText(BottomNav.MESSAGES_BUTTON)).thenReturn("1 Objekt").thenReturn("2 Objekte");
     // return a patient name that is exactly 100 chars long -> so it should not get shortened
-    when(app.getText(PrescriptionDetails.ADDRESS_NAME_FIELD))
+    when(app.getText(OrderOverviewScreen.ADDRESS_NAME_FIELD))
         .thenReturn(
             "Maximilian-Friedrich-Alexander-Johann-Theodor-Benediktus-Konstantin-Emmerich-Zacharias-Schwarzburger");
 
-    try (MockedStatic<ListPageElement> utilities = Mockito.mockStatic(ListPageElement.class)) {
-      utilities
-          .when(() -> ListPageElement.forElement(MessageScreen.PRESCRIPTION_LIST, 0))
-          .thenThrow(NoSuchElementException.class);
+    when(app.isDisplayed(MessageScreen.PRESCRIPTION_ELEMENT)).thenReturn(false);
 
-      val action = AssignPrescriptionToPharmacyOnIos.fromStack("erste").toPharmacy(pharmacy);
-      assertThrows(AppStateMissmatchException.class, () -> actor.attemptsTo(action));
-    }
+    val action = AssignPrescriptionToPharmacyOnIos.fromStack("erste").toPharmacy(pharmacy);
+    assertThrows(AppStateMissmatchException.class, () -> actor.attemptsTo(action));
   }
 }

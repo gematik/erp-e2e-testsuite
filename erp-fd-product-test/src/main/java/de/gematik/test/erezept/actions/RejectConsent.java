@@ -28,6 +28,7 @@ import de.gematik.test.erezept.tasks.EnsureConsent;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @AllArgsConstructor
@@ -63,11 +64,15 @@ public class RejectConsent extends ErpAction<EmptyResource> {
     }
 
     public RejectConsent buildValid() {
-      return new RejectConsent(new ConsentDeleteCommand(), true);
+      return new Instrumented.InstrumentedBuilder<>(
+              RejectConsent.class, new Object[] {new ConsentDeleteCommand(), true})
+          .newInstance();
     }
 
     public RejectConsent withoutEnsureIsPresent() {
-      return new RejectConsent(new ConsentDeleteCommand(), false);
+      return new Instrumented.InstrumentedBuilder<>(
+              RejectConsent.class, new Object[] {new ConsentDeleteCommand(), false})
+          .newInstance();
     }
   }
 }

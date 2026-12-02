@@ -25,12 +25,12 @@ import static de.gematik.test.core.expectations.verifier.rawhttpverifier.RawHttp
 import static de.gematik.test.erezept.actions.rawhttpactions.OcspRequestParameters.passCert;
 import static de.gematik.test.erezept.actions.rawhttpactions.OcspRequestParameters.passConcreteParams;
 
+import de.gematik.bbriccs.pki.OcspBodyWrapper;
 import de.gematik.test.core.annotations.Actor;
 import de.gematik.test.core.annotations.TestcaseId;
 import de.gematik.test.erezept.ErpTest;
 import de.gematik.test.erezept.actions.rawhttpactions.GetOCSPRequest;
 import de.gematik.test.erezept.actions.rawhttpactions.VerifyRawHttp;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.OCSPBodyWrapper;
 import de.gematik.test.erezept.actors.PatientActor;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
@@ -61,7 +61,7 @@ class GetOCSPResponseIT extends ErpTest {
     val x509Guenther = guenther.getEgk().getAutCertificate().getX509Certificate();
     val response = guenther.performs(GetOCSPRequest.with(passCert(x509Guenther)));
     guenther.attemptsTo(
-        VerifyRawHttp.that(response, OCSPBodyWrapper.class)
+        VerifyRawHttp.that(response, OcspBodyWrapper.class)
             .responseWith(returnCode(200))
             .and(ocspResponseStatusIsGood())
             .isCorrect());
@@ -77,7 +77,7 @@ class GetOCSPResponseIT extends ErpTest {
     val resp =
         guenther.performs(GetOCSPRequest.with(passConcreteParams("GEM.SMCB-CA51", CERT_SERIAL_NR)));
     guenther.attemptsTo(
-        VerifyRawHttp.that(resp, OCSPBodyWrapper.class)
+        VerifyRawHttp.that(resp, OcspBodyWrapper.class)
             .responseWith(returnCode(400))
             .and(responseContainsDescription("Issuer CN is not valid or unknown"))
             .isCorrect());
@@ -93,7 +93,7 @@ class GetOCSPResponseIT extends ErpTest {
     val resp =
         guenther.performs(GetOCSPRequest.with(passConcreteParams(ISSUER_NAME, "CERT_SERIAL_NR")));
     guenther.attemptsTo(
-        VerifyRawHttp.that(resp, OCSPBodyWrapper.class)
+        VerifyRawHttp.that(resp, OcspBodyWrapper.class)
             .responseWith(returnCode(400))
             .and(responseContainsDescription("Query parameter serial-nr is not a number"))
             .isCorrect());
@@ -108,7 +108,7 @@ class GetOCSPResponseIT extends ErpTest {
     this.config.equipForOCSP(guenther);
     val resp = guenther.performs(GetOCSPRequest.with(passConcreteParams("", "")));
     guenther.attemptsTo(
-        VerifyRawHttp.that(resp, OCSPBodyWrapper.class)
+        VerifyRawHttp.that(resp, OcspBodyWrapper.class)
             .responseWith(returnCode(400))
             .and(responseContainsDescription("Missing mandatory query parameter issuer-cn"))
             .isCorrect());
@@ -124,7 +124,7 @@ class GetOCSPResponseIT extends ErpTest {
     val resp =
         guenther.performs(GetOCSPRequest.with(passConcreteParams(CERT_SERIAL_NR, ISSUER_NAME)));
     guenther.attemptsTo(
-        VerifyRawHttp.that(resp, OCSPBodyWrapper.class)
+        VerifyRawHttp.that(resp, OcspBodyWrapper.class)
             .responseWith(returnCode(400))
             .and(responseContainsDescription("Query parameter serial-nr is not a number"))
             .isCorrect());

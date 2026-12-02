@@ -20,12 +20,17 @@
 
 package de.gematik.test.core.expectations.verifier;
 
-import static java.text.MessageFormat.*;
+import static java.text.MessageFormat.format;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import de.gematik.test.core.expectations.requirements.*;
-import java.util.function.*;
-import lombok.*;
+import de.gematik.test.core.expectations.requirements.CoverageReporter;
+import de.gematik.test.core.expectations.requirements.Requirement;
+import de.gematik.test.core.expectations.requirements.RequirementsSet;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.val;
 import net.serenitybdd.annotations.Step;
 import net.serenitybdd.core.steps.Instrumented;
 
@@ -38,6 +43,13 @@ public class VerificationStep<T> {
 
   private Supplier<String> failMessageSupplier(T actual) {
     return () -> format("{1} hat die Erwartung ''{0}'' nicht erfüllt", expectation, actual);
+  }
+
+  @Step("Verifiziere Anforderung #requirement: #expectation für {0}")
+  public boolean test(T actual) {
+    val passed = predicate.test(actual);
+    CoverageReporter.getInstance().add(requirement, passed);
+    return passed;
   }
 
   @Step("Verifiziere Anforderung #requirement: #expectation für {0}")

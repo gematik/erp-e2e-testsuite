@@ -23,12 +23,12 @@ package de.gematik.test.erezept.integration.pki;
 import static de.gematik.test.core.expectations.verifier.pki.TSLVerifier.containsX509Certs;
 import static de.gematik.test.core.expectations.verifier.rawhttpverifier.RawHttpResponseVerifier.returnCode;
 
+import de.gematik.bbriccs.pki.TslListWrapper;
 import de.gematik.test.core.annotations.Actor;
 import de.gematik.test.core.annotations.TestcaseId;
 import de.gematik.test.erezept.ErpTest;
 import de.gematik.test.erezept.actions.rawhttpactions.GetTslList;
 import de.gematik.test.erezept.actions.rawhttpactions.VerifyRawHttp;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.TslListWrapper;
 import de.gematik.test.erezept.actors.DoctorActor;
 import de.gematik.test.erezept.actors.PatientActor;
 import lombok.extern.slf4j.Slf4j;

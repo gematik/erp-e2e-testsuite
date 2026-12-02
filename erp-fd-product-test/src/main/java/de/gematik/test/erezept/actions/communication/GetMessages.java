@@ -29,6 +29,7 @@ import de.gematik.test.erezept.fhir.r4.erp.ErxCommunicationBundle;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -38,7 +39,9 @@ public class GetMessages extends ErpAction<ErxCommunicationBundle> {
   private final CommunicationGetCommand communicationGetCommand;
 
   public static GetMessages fromServerWith(CommunicationGetCommand communicationGetCommand) {
-    return new GetMessages(communicationGetCommand);
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMessages.class, new Object[] {communicationGetCommand})
+        .newInstance();
   }
 
   @Override

@@ -26,8 +26,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import de.gematik.bbriccs.crypto.certificate.ProfessionOid;
 import de.gematik.bbriccs.fhir.de.value.KVNR;
+import de.gematik.bbriccs.oid.ProfessionOid;
 import de.gematik.bbriccs.popp.PoppTokenGenerator;
 import de.gematik.bbriccs.rest.fd.FhirBResponse;
 import de.gematik.bbriccs.smartcards.EgkP12;

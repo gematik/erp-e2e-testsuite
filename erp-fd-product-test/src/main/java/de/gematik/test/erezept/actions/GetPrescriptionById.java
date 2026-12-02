@@ -28,6 +28,8 @@ import de.gematik.test.erezept.fhir.values.Secret;
 import de.gematik.test.erezept.fhir.values.TaskId;
 import javax.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -37,6 +39,7 @@ public class GetPrescriptionById extends ErpAction<ErxPrescriptionBundle> {
   @Nullable private final Secret secret;
 
   @Override
+  @Step("{0} requests the prescription with taskId '#taskId'")
   public ErpInteraction<ErxPrescriptionBundle> answeredBy(Actor actor) {
 
     TaskGetByIdCommand cmd;
@@ -59,15 +62,21 @@ public class GetPrescriptionById extends ErpAction<ErxPrescriptionBundle> {
     private final TaskId taskId;
 
     public GetPrescriptionById withoutAuthentication() {
-      return new GetPrescriptionById(taskId, null, null);
+      return new Instrumented.InstrumentedBuilder<>(
+              GetPrescriptionById.class, new Object[] {taskId, null, null})
+          .newInstance();
     }
 
     public GetPrescriptionById withAccessCode(AccessCode accessCode) {
-      return new GetPrescriptionById(taskId, accessCode, null);
+      return new Instrumented.InstrumentedBuilder<>(
+              GetPrescriptionById.class, new Object[] {taskId, accessCode, null})
+          .newInstance();
     }
 
     public GetPrescriptionById withSecret(Secret secret) {
-      return new GetPrescriptionById(taskId, null, secret);
+      return new Instrumented.InstrumentedBuilder<>(
+              GetPrescriptionById.class, new Object[] {taskId, null, secret})
+          .newInstance();
     }
   }
 }

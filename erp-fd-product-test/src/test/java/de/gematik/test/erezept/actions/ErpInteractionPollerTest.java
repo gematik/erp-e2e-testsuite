@@ -26,9 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import de.gematik.bbriccs.rest.fd.FhirBResponse;
 import de.gematik.test.erezept.ErpInteraction;
-import de.gematik.test.erezept.fhir.r4.erp.ErxAuditEvent;
-import de.gematik.test.erezept.fhir.r4.erp.ErxAuditEventBundle;
-import de.gematik.test.erezept.fhir.r4.erp.ErxTask;
+import de.gematik.test.erezept.fhir.r4.erp.*;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
@@ -39,10 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import lombok.val;
-import org.hl7.fhir.r4.model.Bundle;
-import org.hl7.fhir.r4.model.Narrative;
-import org.hl7.fhir.r4.model.Resource;
-import org.hl7.fhir.r4.model.Task;
+import org.hl7.fhir.r4.model.*;
 import org.junit.jupiter.api.Test;
 
 class ErpInteractionPollerTest {
@@ -294,6 +289,105 @@ class ErpInteractionPollerTest {
     assertFalse(predicate.test(new ErxAuditEventBundle()));
   }
 
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldMatchWhenAnyCommunicationContainsMessage() {
+    val bundle =
+        communicationBundleWithMessages(
+            "Hallo, ich möchte das Rezept einlösen.", "Das Medikament ist abholbereit.");
+
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage("abholbereit");
+
+    assertTrue(predicate.test(bundle));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldMatchExactMessage() {
+    val message = "Das Medikament ist abholbereit.";
+    val bundle = communicationBundleWithMessages(message);
+
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage(message);
+
+    assertTrue(predicate.test(bundle));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldNotMatchWhenNoCommunicationContainsMessage() {
+    val bundle =
+        communicationBundleWithMessages(
+            "Hallo, ich möchte das Rezept einlösen.", "Wir melden uns bei Ihnen.");
+
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage("abholbereit");
+
+    assertFalse(predicate.test(bundle));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldBeCaseSensitive() {
+    val bundle = communicationBundleWithMessages("Das Medikament ist Abholbereit.");
+
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage("abholbereit");
+
+    assertFalse(predicate.test(bundle));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldNotMatchEmptyCommunicationBundle() {
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage("abholbereit");
+
+    assertFalse(predicate.test(new ErxCommunicationBundle()));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldNotMatchCommunicationWithoutPayload() {
+    val bundle = new ErxCommunicationBundle();
+    bundle.addEntry(new Bundle.BundleEntryComponent().setResource(new ErxCommunication()));
+
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage("abholbereit");
+
+    assertFalse(predicate.test(bundle));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldIgnoreNonCommunicationEntries() {
+    val bundle = new ErxCommunicationBundle();
+    bundle.addEntry(new Bundle.BundleEntryComponent().setResource(readyTask("Task/ready")));
+    bundle.addEntry(
+        new Bundle.BundleEntryComponent().setResource(communicationWithMessage("abholbereit")));
+
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage("abholbereit");
+
+    assertTrue(predicate.test(bundle));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldMatchAnyCommunicationForEmptyMessage() {
+    val bundle = communicationBundleWithMessages("irgendeine Nachricht");
+
+    val predicate = ErpInteractionPoller.getStpPollingByCommunicationMessage("");
+
+    assertTrue(predicate.test(bundle));
+  }
+
+  @Test
+  void stpPollingByCommunicationMessagePredicateShouldBeUsableForPolling() {
+    val firstBundle = communicationBundleWithMessages("noch nicht fertig");
+    val secondBundle = communicationBundleWithMessages("Das Medikament ist abholbereit.");
+    val interactions =
+        new ArrayDeque<>(
+            List.of(
+                interaction(firstBundle, ErxCommunicationBundle.class),
+                interaction(secondBundle, ErxCommunicationBundle.class)));
+
+    val actualInteraction =
+        getPollBuilder(4, 0)
+            .poll(
+                interactions::remove,
+                ErpInteractionPoller.getStpPollingByCommunicationMessage("abholbereit"));
+
+    assertSame(secondBundle, actualInteraction.getExpectedResponse());
+    assertTrue(interactions.isEmpty());
+  }
+
   private static ErpInteractionPoller getPollBuilder(int maxRetries, int waitTimeInMilliSeconds) {
     return ErpInteractionPoller.builder()
         .maxRetries(maxRetries)
@@ -330,6 +424,22 @@ class ErpInteractionPollerTest {
           new Bundle.BundleEntryComponent().setResource(auditEventWithRecordedInstant(instant)));
     }
     return bundle;
+  }
+
+  private static ErxCommunicationBundle communicationBundleWithMessages(String... messages) {
+    val bundle = new ErxCommunicationBundle();
+    for (val message : messages) {
+      bundle.addEntry(
+          new Bundle.BundleEntryComponent().setResource(communicationWithMessage(message)));
+    }
+    return bundle;
+  }
+
+  private static ErxCommunication communicationWithMessage(String message) {
+    val communication = new ErxCommunication();
+    communication.addPayload(
+        new Communication.CommunicationPayloadComponent(new StringType(message)));
+    return communication;
   }
 
   private static ErxAuditEvent auditEventWithText(String text) {

@@ -22,12 +22,11 @@ package de.gematik.test.erezept;
 
 import de.gematik.bbriccs.rest.fd.FhirBResponse;
 import de.gematik.test.core.expectations.ErpResponseExpectation;
+import de.gematik.test.core.expectations.verifier.OperationOutcomeVerifier;
 import lombok.Getter;
-import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.r4.model.OperationOutcome;
 import org.hl7.fhir.r4.model.Resource;
 
-@Slf4j
 @Getter
 public class ErpInteraction<R extends Resource> {
 
@@ -50,6 +49,7 @@ public class ErpInteraction<R extends Resource> {
   }
 
   public final ErpResponseExpectation<R> expectation() {
+
     return ErpResponseExpectation.expectFor(response, response.getExpectedType());
   }
 
@@ -62,6 +62,7 @@ public class ErpInteraction<R extends Resource> {
   }
 
   public final ErpResponseExpectation<OperationOutcome> asOperationOutcome() {
-    return ErpResponseExpectation.expectFor(response, OperationOutcome.class);
+    return ErpResponseExpectation.expectFor(response, OperationOutcome.class)
+        .has(OperationOutcomeVerifier.hasNoLeadingOrTrailingWhitespaces());
   }
 }

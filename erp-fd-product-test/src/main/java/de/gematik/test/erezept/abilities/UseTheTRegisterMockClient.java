@@ -28,6 +28,7 @@ import de.gematik.test.erezept.trezept.TRegisterLog;
 import de.gematik.test.erezept.trezept.TRegisterMockClient;
 import de.gematik.test.erezept.trezept.TRegisterMockDownloadRequest;
 import java.util.List;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.screenplay.Ability;
@@ -36,12 +37,12 @@ import one.util.streamex.EntryStream;
 @Slf4j
 public class UseTheTRegisterMockClient implements Ability {
 
-  private final FhirCodec parser;
+  @Getter private final FhirCodec fhirCodec;
   private final TRegisterMockClient tRegisterMockClient;
 
-  private UseTheTRegisterMockClient(TRegisterMockClient tRegisterMockClient, FhirCodec parser) {
+  private UseTheTRegisterMockClient(TRegisterMockClient tRegisterMockClient, FhirCodec fhirCodec) {
     this.tRegisterMockClient = tRegisterMockClient;
-    this.parser = parser;
+    this.fhirCodec = fhirCodec;
   }
 
   public static UseTheTRegisterMockClient with(
@@ -88,7 +89,7 @@ public class UseTheTRegisterMockClient implements Ability {
   private List<TRegisterLog> validateCarbonCopy(List<TRegisterLog> request) {
     val re = request.stream().map(log -> log.request().bodyAsString()).toList();
     val validationResults =
-        re.stream().map(parser::validate).filter(vr -> !vr.isSuccessful()).toList();
+        re.stream().map(fhirCodec::validate).filter(vr -> !vr.isSuccessful()).toList();
     if (!validationResults.isEmpty()) {
       log.debug("Response From FD {}", request.get(0).request().bodyAsString());
       val errorMessage =

@@ -20,26 +20,29 @@
 
 package de.gematik.test.erezept.actions.rawhttpactions;
 
+import de.gematik.bbriccs.pki.OcspBodyWrapper;
 import de.gematik.test.erezept.abilities.OCSPAbility;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.OCSPBodyWrapper;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import kong.unirest.core.HttpResponse;
 import lombok.AllArgsConstructor;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Question;
 
 @AllArgsConstructor
-public class GetOCSPRequest implements Question<HttpResponse<OCSPBodyWrapper>> {
+public class GetOCSPRequest implements Question<HttpResponse<OcspBodyWrapper>> {
 
   private final OcspRequestParameters ocspRequestParameters;
 
   public static GetOCSPRequest with(OcspRequestParameters ocspRequestParameters) {
-    return new GetOCSPRequest(ocspRequestParameters);
+    return Instrumented.instanceOf(GetOCSPRequest.class).withProperties(ocspRequestParameters);
   }
 
   @Override
-  public HttpResponse<OCSPBodyWrapper> answeredBy(Actor actor) {
+  @Step("{0} ruft vom Backend die OCSP-Response für #ocspRequestParameters ab")
+  public HttpResponse<OcspBodyWrapper> answeredBy(Actor actor) {
     val httpClient = SafeAbility.getAbility(actor, OCSPAbility.class);
     return httpClient.getOcspResponse(ocspRequestParameters.getQuery());
   }

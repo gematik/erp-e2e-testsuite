@@ -25,6 +25,7 @@ import static de.gematik.test.core.expectations.verifier.rawhttpverifier.RawHttp
 import static de.gematik.test.core.expectations.verifier.rawhttpverifier.RawHttpResponseVerifier.returnCode;
 import static de.gematik.test.core.expectations.verifier.rawhttpverifier.RawHttpResponseVerifier.returnCodeIsIn;
 
+import de.gematik.bbriccs.pki.PkiCertificatesEnvelop;
 import de.gematik.bbriccs.utils.CertificateAuthoritySupplier;
 import de.gematik.bbriccs.utils.RootCertificateAuthorityList;
 import de.gematik.bbriccs.utils.TiTrustedEnvironmentAnchor;
@@ -34,7 +35,6 @@ import de.gematik.test.erezept.ErpTest;
 import de.gematik.test.erezept.actions.rawhttpactions.CallCertificateFromBackend;
 import de.gematik.test.erezept.actions.rawhttpactions.GetTslList;
 import de.gematik.test.erezept.actions.rawhttpactions.VerifyRawHttp;
-import de.gematik.test.erezept.actions.rawhttpactions.pki.PKICertificatesDTOEnvelop;
 import de.gematik.test.erezept.actors.PatientActor;
 import java.security.cert.X509Certificate;
 import java.text.MessageFormat;
@@ -110,7 +110,7 @@ class GetCertificateIT extends ErpTest {
     this.config.equipWithRawHttp(patient);
     val resp = patient.performs(CallCertificateFromBackend.withRootCa(subjectCNFun.apply(3)));
     patient.attemptsTo(
-        VerifyRawHttp.that(resp, PKICertificatesDTOEnvelop.class)
+        VerifyRawHttp.that(resp, PkiCertificatesEnvelop.class)
             .responseWith(returnCode(200))
             .and(bodyContainsCaCerts(expectedCAs))
             .isCorrect());
@@ -133,7 +133,7 @@ class GetCertificateIT extends ErpTest {
             Objects.requireNonNull(rootCAs.getRootCABy(rootCaSubjectCN)), Collections.emptyList());
 
     patient.attemptsTo(
-        VerifyRawHttp.that(resp, PKICertificatesDTOEnvelop.class)
+        VerifyRawHttp.that(resp, PkiCertificatesEnvelop.class)
             .responseWith(returnCode(200))
             .and(bodyContainsAddRoots(chainRootCrossCAs))
             .isCorrect());
@@ -148,7 +148,7 @@ class GetCertificateIT extends ErpTest {
 
     val resp = patient.performs(CallCertificateFromBackend.withRootCa(invalidSubjectCN));
     patient.attemptsTo(
-        VerifyRawHttp.that(resp, PKICertificatesDTOEnvelop.class)
+        VerifyRawHttp.that(resp, PkiCertificatesEnvelop.class)
             .responseWith(returnCodeIsIn(400, 404))
             .isCorrect());
   }

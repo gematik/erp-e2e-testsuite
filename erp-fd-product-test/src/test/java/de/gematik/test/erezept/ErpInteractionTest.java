@@ -26,11 +26,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import de.gematik.bbriccs.rest.fd.FhirBResponse;
 import de.gematik.bbriccs.rest.fd.exceptions.UnexpectedResponseResourceError;
+import de.gematik.test.core.expectations.requirements.CoverageReporter;
 import de.gematik.test.erezept.fhir.r4.erp.ErxTask;
 import lombok.val;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class ErpInteractionTest {
+
+  @BeforeAll
+  static void setup() {
+    CoverageReporter.getInstance().startTestcase("not needed");
+  }
 
   @Test
   void shouldBuildExpectation() {
@@ -77,5 +84,44 @@ class ErpInteractionTest {
     val interaction = new ErpInteraction<>(response);
 
     assertThrows(UnexpectedResponseResourceError.class, interaction::getExpectedResponse);
+  }
+
+  @Test
+  void shouldThrowOnTrailingWhitespacesInDetails() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().getDetails().setText("Nonsense with trailing Whitespace ");
+    val response =
+        FhirBResponse.forPayload(ErxTask.class, oOResource)
+            .withStatusCode(404)
+            .andValidationResult(createEmptyValidationResult());
+    val interaction = new ErpInteraction<>(response).asOperationOutcome();
+
+    assertThrows(AssertionError.class, interaction::ensure);
+  }
+
+  @Test
+  void shouldThrowOnTrailingWhitespacesInDiagnostics() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().setDiagnostics("Nonsense with trailing Whitespace ");
+    val response =
+        FhirBResponse.forPayload(ErxTask.class, oOResource)
+            .withStatusCode(404)
+            .andValidationResult(createEmptyValidationResult());
+    val interaction = new ErpInteraction<>(response).asOperationOutcome();
+
+    assertThrows(AssertionError.class, interaction::ensure);
+  }
+
+  @Test
+  void shouldNotThrowWithoutTrailingWhitespaces() {
+    val oOResource = createOperationOutcome();
+    oOResource.getIssueFirstRep().setDiagnostics("Nonsense with trailing Whitespace");
+    val response =
+        FhirBResponse.forPayload(ErxTask.class, oOResource)
+            .withStatusCode(404)
+            .andValidationResult(createEmptyValidationResult());
+    val interaction = new ErpInteraction<>(response);
+
+    assertDoesNotThrow(() -> interaction.asOperationOutcome().ensure());
   }
 }

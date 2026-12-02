@@ -40,16 +40,13 @@ import de.gematik.test.erezept.common.screenplay.util.ExchangedCommunication;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import de.gematik.test.erezept.exceptions.MissingPreconditionError;
 import de.gematik.test.erezept.fhir.valuesets.PrescriptionFlowType;
-import de.gematik.test.erezept.screenplay.abilities.ProvidePatientBaseData;
 import de.gematik.test.erezept.screenplay.util.DmcStack;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
 
-@Slf4j
 @RequiredArgsConstructor
 public class AssignPrescriptionToPharmacyOnIos implements Task {
 
@@ -98,36 +95,16 @@ public class AssignPrescriptionToPharmacyOnIos implements Task {
     // value of the messages button badge before the dispense request was sent
     val oldMessagesButtonValue = app.getText(BottomNav.MESSAGES_BUTTON);
 
-    app.tap(PrescriptionDetails.ASSIGN_TO_PHARMACY_BUTTON);
+    app.tap(OrderOverviewScreen.ASSIGN_TO_PHARMACY_BUTTON);
 
-    // shorten patient name in address field if necessary (max 100 characters allowed)
-    val addressName = app.getText(PrescriptionDetails.ADDRESS_NAME_FIELD);
-    if (addressName.length() > 100) {
-      app.tap(PrescriptionDetails.EDIT_ADDRESS_BUTTON);
-      // tap on the text displayed inside the XCUIElementTypeTextField
-      // problem: the text itself cannot be located, just the XCUIElementTypeTextField wrapping this
-      // text -> tap on this element doesn't make the text editable
-      // solution: click on Point 1/4 to the right and 1/10 below the top left corner of this
-      // element, presumably the text is located there
-      val contactAddressNameInputElement =
-          app.getWebElement(PrescriptionDetails.CONTACT_ADDRESS_NAME_INPUT);
-      val tapPoint =
-          contactAddressNameInputElement
-              .getLocation()
-              .moveBy(
-                  contactAddressNameInputElement.getSize().getWidth() / 4,
-                  contactAddressNameInputElement.getSize().getHeight() / 10);
-      app.tap(tapPoint);
-      app.input(
-          SafeAbility.getAbility(actor, ProvidePatientBaseData.class).getFullName(),
-          PrescriptionDetails.CONTACT_ADDRESS_NAME_INPUT);
-      app.tap(PrescriptionDetails.SAVE_CONTACT_BUTTON);
-    }
-
-    app.tap(PrescriptionDetails.CHOOSE_PHARMACY_BUTTON);
+    app.tap(OrderOverviewScreen.CHOOSE_PHARMACY_BUTTON);
 
     when(actor).attemptsTo(OpenPharmacyViaSearchOnIos.named(pharmacy).fromPharmacySearchscreen());
     app.tap(PharmacyDetailScreen.PHARMACY_PICKUP_BUTTON);
+
+    // set the telephone number
+    actor.attemptsTo(AddTelephoneNumberIfNeeded.fromTheOrderOverview());
+
     app.tap(PharmacyDetailScreen.REDEEM_ORDER_BUTTON);
 
     // this is required to wait until the prescription is redeemed and "Erfolgreich eingelöst" label
@@ -139,6 +116,8 @@ public class AssignPrescriptionToPharmacyOnIos implements Task {
     app.waitUntilElementIsVisible(PharmacyDetailScreen.BACK_TO_HOME, 60000);
     app.tap(PharmacyDetailScreen.BACK_TO_HOME);
 
+    // Note: it can take a while to show the rating dialog
+    app.pauseApp();
     app.tapIfDisplayed(OperatingSystem.LATER); // rate on app-store later
 
     // check if the communicationDispReq was sent
@@ -149,7 +128,7 @@ public class AssignPrescriptionToPharmacyOnIos implements Task {
     if (!isCommunicationDispReqSent) {
       throw new AppStateMissmatchException(
           format(
-              "Prescription with TaskID {0} was not sent correctly, either the message badge wasnt"
+              "Prescription with TaskID {0} was not sent correctly, either the message badge wasn't"
                   + " incremented or the dispense request is not shown on the messages screen!",
               dmc.getTaskId()));
     }

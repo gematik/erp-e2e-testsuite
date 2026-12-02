@@ -24,16 +24,19 @@ import de.gematik.test.erezept.ErpInteraction;
 import de.gematik.test.erezept.client.usecases.ConsentGetCommand;
 import de.gematik.test.erezept.fhir.r4.erp.ErxConsentBundle;
 import lombok.AllArgsConstructor;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @AllArgsConstructor
 public class ReadConsent extends ErpAction<ErxConsentBundle> {
 
   public static ReadConsent forOneSelf() {
-    return new ReadConsent();
+    return new Instrumented.InstrumentedBuilder<>(ReadConsent.class, new Object[] {}).newInstance();
   }
 
   @Override
+  @Step("{0} ruft sein Consent ab")
   public ErpInteraction<ErxConsentBundle> answeredBy(Actor actor) {
     return performCommandAs(new ConsentGetCommand(), actor);
   }

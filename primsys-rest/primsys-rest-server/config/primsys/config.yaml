@@ -75,14 +75,14 @@ environments:
       subscriptionServiceUrl: wss://subscription-test.zentral.erp.splitdns.ti-dienste.de/subscription
       userAgent: DUMMY VALUE
       idp:
-        discoveryDocumentUrl: https://idp-test.zentral.idp.splitdns.ti-dienste.de/.well-known/openid-configuration
+        discoveryDocument: https://idp-test.zentral.idp.splitdns.ti-dienste.de/.well-known/openid-configuration
     internet:
       tslBaseUrl: https://download-test.tsl.ti-dienste.de/ECC
       fdBaseUrl: https://erp-test.app.ti-dienste.de
       xapiKey: DUMMY VALUE
       userAgent: DUMMY VALUE
       idp:
-        discoveryDocumentUrl: https://idp-test.app.ti-dienste.de/.well-known/openid-configuration
+        discoveryDocument: https://idp-test.app.ti-dienste.de/.well-known/openid-configuration
 
   - name: RU
     ti:
@@ -91,14 +91,14 @@ environments:
       subscriptionServiceUrl: wss://subscription-ref.zentral.erp.splitdns.ti-dienste.de/subscription
       userAgent: DUMMY VALUE
       idp:
-        discoveryDocumentUrl: https://idp-ref.zentral.idp.splitdns.ti-dienste.de/.well-known/openid-configuration
+        discoveryDocument: https://idp-ref.zentral.idp.splitdns.ti-dienste.de/.well-known/openid-configuration
     internet:
       tslBaseUrl: https://download-ref.tsl.ti-dienste.de/ECC
       fdBaseUrl: https://erp-ref.app.ti-dienste.de
       xapiKey: DUMMY VALUE
       userAgent: DUMMY VALUE
       idp:
-        discoveryDocumentUrl: https://idp-ref.app.ti-dienste.de/.well-known/openid-configuration
+        discoveryDocument: https://idp-ref.app.ti-dienste.de/.well-known/openid-configuration
 
   - name: RU-DEV
     ti:
@@ -107,14 +107,14 @@ environments:
       subscriptionServiceUrl: wss://subscription-dev.zentral.erp.splitdns.ti-dienste.de/subscription
       userAgent: DUMMY VALUE
       idp:
-        discoveryDocumentUrl: https://idp-ref.zentral.idp.splitdns.ti-dienste.de/.well-known/openid-configuration
+        discoveryDocument: https://idp-ref.zentral.idp.splitdns.ti-dienste.de/.well-known/openid-configuration
     internet:
       tslBaseUrl: https://download-ref.tsl.ti-dienste.de/ECC
       fdBaseUrl: https://erp-dev.app.ti-dienste.de
       xapiKey: DUMMY VALUE
       userAgent: DUMMY VALUE
       idp:
-        discoveryDocumentUrl: https://idp-ref.app.ti-dienste.de/.well-known/openid-configuration
+        discoveryDocument: https://idp-ref.app.ti-dienste.de/.well-known/openid-configuration
 
 konnektors:
   - name: "Soft-Konn"

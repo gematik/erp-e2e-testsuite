@@ -20,7 +20,8 @@
 
 package de.gematik.test.erezept.fdv.task;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import de.gematik.bbriccs.fhir.de.value.KVNR;
 import de.gematik.erezept.remotefdv.api.model.Consent;
@@ -28,10 +29,11 @@ import de.gematik.erezept.remotefdv.api.model.ConsentCategory;
 import de.gematik.test.erezept.common.screenplay.util.SafeAbility;
 import de.gematik.test.erezept.fdv.abilities.UseTheRemoteFdVClient;
 import de.gematik.test.erezept.remotefdv.client.PatientRequests;
-import de.gematik.test.erezept.screenplay.abilities.*;
-import java.util.*;
-import lombok.*;
-import net.serenitybdd.screenplay.*;
+import de.gematik.test.erezept.screenplay.abilities.ProvideEGK;
+import java.util.Optional;
+import lombok.val;
+import net.serenitybdd.screenplay.Actor;
+import net.serenitybdd.screenplay.Task;
 
 public class ChargeItemConsent implements Task {
 

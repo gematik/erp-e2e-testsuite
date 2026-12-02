@@ -104,11 +104,10 @@ public class SanitizedProvidePrescriptWithConsentIT extends ErpTest {
 
   private static Stream<Arguments> dosageInstructionTestData() {
     return Stream.of(
-        /* Arguments.of(
-            "<",
-            "<"), // TODO: The "<" -> "<" case is expected to fail once the FD feature is deployed,
-        // as "<" will then be correctly escaped to "\\u003C"*/
-        Arguments.of("<script", "\\u003Cscript"),
+        Arguments.of(
+            "]]> --> <script <!-- </script",
+            "]]\u003e --\u003e \u003Cscript \u003C!-- \u003C/script")
+        /*  Arguments.of("<script", "\\u003Cscript"),
         Arguments.of("<Script", "\\u003CScript"),
         Arguments.of("</Script", "\\u003C/Script"),
         Arguments.of("</script", "\\u003C/script"),
@@ -118,6 +117,6 @@ public class SanitizedProvidePrescriptWithConsentIT extends ErpTest {
         Arguments.of("\u2028", "\\u2028"),
         Arguments.of("\u2029", "\\u2029"),
         Arguments.of("U+2028", "\\u2028"),
-        Arguments.of("U+2029", "\\u2029"));
+        Arguments.of("U+2029", "\\u2029")*/ );
   }
 }

@@ -20,6 +20,8 @@
 
 package de.gematik.test.erezept.eml.fhir.r4;
 
+import static de.gematik.test.erezept.eml.fhir.profile.EpaMedicationStructDef.PHARMACEUTICAL_PROD;
+
 import de.gematik.bbriccs.fhir.de.DeBasisProfilCodeSystem;
 import de.gematik.bbriccs.fhir.de.value.ASK;
 import de.gematik.bbriccs.fhir.de.value.ATC;
@@ -94,6 +96,13 @@ public class EpaMedication extends Medication {
         .flatMap(cc -> cc.getCoding().stream())
         .filter(DeBasisProfilCodeSystem.ATC::matches)
         .map(ATC::from)
+        .toList();
+  }
+
+  public List<EpaMedication> getContainedPharmaceuticalProducts() {
+    return this.getContained().stream()
+        .filter(PHARMACEUTICAL_PROD::matches)
+        .map(EpaMedication.class::cast)
         .toList();
   }
 

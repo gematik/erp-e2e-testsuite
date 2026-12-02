@@ -53,6 +53,18 @@ public class CommunicationBundleVerifier {
     return step.predicate(predicate).accept();
   }
 
+  public static VerificationStep<ErxCommunicationBundle> containsCommunicationMessage(
+      String message) {
+    Predicate<ErxCommunicationBundle> predicate =
+        bundle ->
+            bundle.getCommunications().stream().anyMatch(com -> com.getMessage().contains(message));
+    val step =
+        new VerificationStep.StepBuilder<ErxCommunicationBundle>(
+            ErpAfos.A_19521.getRequirement(),
+            format("Es ist eine Communication mit dem Inhalt: {0} enthalten.", message));
+    return step.predicate(predicate).accept();
+  }
+
   public static VerificationStep<ErxCommunicationBundle> containsNoCommunicationWithId(
       String id, RequirementsSet req) {
     Predicate<ErxCommunicationBundle> predicate =

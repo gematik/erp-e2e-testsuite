@@ -30,11 +30,13 @@ import de.gematik.bbriccs.fhir.de.value.KVNR;
 import de.gematik.bbriccs.fhir.de.value.TelematikID;
 import de.gematik.bbriccs.utils.ResourceLoader;
 import de.gematik.test.core.expectations.requirements.CoverageReporter;
+import de.gematik.test.core.expectations.requirements.ErpBfd;
 import de.gematik.test.core.expectations.verifier.VerificationStep;
 import de.gematik.test.core.expectations.verifier.emlverifier.EpaOpProvideDispensationVerifier;
 import de.gematik.test.erezept.eml.fhir.EpaFhirFactory;
 import de.gematik.test.erezept.eml.fhir.builder.componentbuilder.dgmp.DosageDgMPBuilder;
 import de.gematik.test.erezept.eml.fhir.builder.componentbuilder.dgmp.TimingBuilder;
+import de.gematik.test.erezept.eml.fhir.profile.EpaMedicationStructDef;
 import de.gematik.test.erezept.eml.fhir.r4.EpaMedication;
 import de.gematik.test.erezept.eml.fhir.r4.EpaOpProvideDispensation;
 import de.gematik.test.erezept.eml.fhir.valuesets.BmpDosiereinheit;
@@ -791,5 +793,225 @@ class EpaOpProvideDispensationVerifierTest extends ErpFhirBuildingTest {
         new Coding("http://fhir.de/CodeSystem/iso/ext-country-code", "FR", "Frankreich");
     val step = emlOrganizationCountryCodeMapsTo(wrongCountryCode);
     assertThrows(AssertionError.class, () -> step.apply(validEpaOpProvideDispensation));
+  }
+
+  @Test
+  void shouldVerifyCodingVersionInContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    rxDispensation.addPart().setName("medication").setResource(buildEpaKpgMedication(true));
+
+    val step =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersion(2026, ErpBfd.B_FD_1754);
+    assertDoesNotThrow(() -> step.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyCodingVersionInContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    rxDispensation.addPart().setName("medication").setResource(buildEpaKpgMedication(true));
+
+    val failingStep =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersion(2025, ErpBfd.B_FD_1754);
+    assertThrows(AssertionError.class, () -> failingStep.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyMissingAtcCodingInContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    val epaMed = buildEpaKpgMedication(false);
+    epaMed.getContainedPharmaceuticalProducts().forEach(med -> med.setCode(null));
+
+    rxDispensation.addPart().setName("medication").setResource(epaMed);
+
+    val failingStep =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersion(2025, ErpBfd.B_FD_1754);
+    assertThrows(AssertionError.class, () -> failingStep.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyCodingWithoutVersionInContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    rxDispensation.addPart().setName("medication").setResource(buildEpaKpgMedication(false));
+
+    val failingStep =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersion(2025, ErpBfd.B_FD_1754);
+    assertThrows(AssertionError.class, () -> failingStep.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldVerifyCodingVersionInIngredientOfContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    rxDispensation
+        .addPart()
+        .setName("medication")
+        .setResource(buildEpaKpgMedicationWithIngredient(true));
+
+    val step =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersionInIngredient(
+            2026, ErpBfd.B_FD_1754);
+    assertDoesNotThrow(() -> step.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyCodingVersionInIngredientOfContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    rxDispensation
+        .addPart()
+        .setName("medication")
+        .setResource(buildEpaKpgMedicationWithIngredient(true));
+
+    val failingStep =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersionInIngredient(
+            2025, ErpBfd.B_FD_1754);
+    assertThrows(AssertionError.class, () -> failingStep.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyMissingIngredientInContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    val epaMed = buildEpaKpgMedicationWithIngredient(true);
+    epaMed.getContainedPharmaceuticalProducts().forEach(med -> med.setIngredient(null));
+
+    rxDispensation.addPart().setName("medication").setResource(epaMed);
+
+    val failingStep =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersionInIngredient(
+            2026, ErpBfd.B_FD_1754);
+    assertThrows(AssertionError.class, () -> failingStep.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyMissingIngredientCodingInContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    val epaMed = buildEpaKpgMedicationWithIngredient(true);
+    epaMed
+        .getContainedPharmaceuticalProducts()
+        .forEach(med -> med.getIngredientFirstRep().setItem(new CodeableConcept()));
+
+    rxDispensation.addPart().setName("medication").setResource(epaMed);
+
+    val failingStep =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersionInIngredient(
+            2026, ErpBfd.B_FD_1754);
+    assertThrows(AssertionError.class, () -> failingStep.apply(epaOpProvideDispensInputParam));
+  }
+
+  @Test
+  void shouldThrowWhileVerifyIngredientCodingWithoutVersionInContainedMedications() {
+    val epaOpProvideDispensInputParam = new EpaOpProvideDispensation();
+    epaOpProvideDispensInputParam.setId("b4fdbf2f-6c32-424b-a2be-310e8af438fa");
+    epaOpProvideDispensInputParam
+        .getMeta()
+        .addProfile(EpaMedicationStructDef.EPA_OP_PROVIDE_DISPENSATION.getCanonicalUrl());
+
+    val rxDispensation = epaOpProvideDispensInputParam.addParameter().setName("rxDispensation");
+    rxDispensation
+        .addPart()
+        .setName("medication")
+        .setResource(buildEpaKpgMedicationWithIngredient(false));
+
+    val failingStep =
+        emlKpgMedicationHasContainedMedicationWithAtcCodingAndVersionInIngredient(
+            2026, ErpBfd.B_FD_1754);
+    assertThrows(AssertionError.class, () -> failingStep.apply(epaOpProvideDispensInputParam));
+  }
+
+  private static EpaMedication buildEpaKpgMedicationWithIngredient(boolean withVersion) {
+    val med = buildEpaKpgMedication(withVersion);
+    med.getContainedPharmaceuticalProducts()
+        .forEach(
+            contained -> {
+              val coding =
+                  new Coding()
+                      .setSystem(DeBasisProfilCodeSystem.ATC.getCanonicalUrl())
+                      .setCode("A10BA02");
+              if (withVersion) {
+                coding.setVersion("2026");
+              }
+              contained.addIngredient().setItem(new CodeableConcept().addCoding(coding));
+            });
+    return med;
+  }
+
+  private static EpaMedication buildEpaKpgMedication(boolean withVersion) {
+    val contained1 =
+        buildContainedPharmaceuticalProduct(
+            "95443e05-0a7e-455b-8aea-1d9ce9ad88a2", "86751942", withVersion);
+    val contained2 =
+        buildContainedPharmaceuticalProduct(
+            "fd9cce03-9873-4417-b676-9c396e6ad74b", "58764129", withVersion);
+
+    val med = new EpaMedication();
+    med.setId("21e8f72c-b27e-488e-b004-0a4c04671ca0");
+    med.getMeta().addProfile(EpaMedicationStructDef.EPA_MEDICATION.getCanonicalUrl());
+    med.addContained(contained1);
+    med.addContained(contained2);
+    med.addExtension(EpaMedicationStructDef.VACCINE_EXT.asBooleanExtension(false));
+
+    return med;
+  }
+
+  private static EpaMedication buildContainedPharmaceuticalProduct(
+      String id, String atcCode, boolean withVersion) {
+    val contained = new EpaMedication();
+    contained.setId(id);
+    contained.getMeta().addProfile(EpaMedicationStructDef.PHARMACEUTICAL_PROD.getCanonicalUrl());
+    contained
+        .getCode()
+        .addCoding()
+        .setSystem(DeBasisProfilCodeSystem.ATC.getCanonicalUrl())
+        .setCode(atcCode);
+    if (withVersion) {
+      contained.getCode().getCodingFirstRep().setVersion("2026");
+    }
+    return contained;
   }
 }

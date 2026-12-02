@@ -18,13 +18,33 @@
  * For additional notes and disclaimer from gematik and in case of changes by gematik find details in the "Readme" file.
  */
 
-package de.gematik.test.erezept.actions.rawhttpactions.pki.dto;
+package de.gematik.test.erezept.toggle;
 
-import java.util.Date;
-import java.util.List;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
-public record OcspResponseInfo(
-    List<OcspExtensionInfo> extensions,
-    String certificateStatus,
-    Date thisUpdate,
-    Date nextUpdate) {}
+import lombok.val;
+import org.junit.jupiter.api.Test;
+
+class CommunicationWaitToggleTest {
+
+  @Test
+  void shouldHaveKey() {
+    val fit = new CommunicationWaitToggle();
+    assertFalse(fit.getKey().isBlank());
+    assertFalse(fit.getKey().isEmpty());
+  }
+
+  @Test
+  void shouldHaveDefaultValue() {
+    val fit = new CommunicationWaitToggle();
+    assertEquals(0, fit.getDefaultValue());
+  }
+
+  @Test
+  void shouldHaveConverter() {
+    val fit = new CommunicationWaitToggle();
+    val converter = fit.getConverter();
+    assertEquals(100, converter.apply("100"));
+  }
+}

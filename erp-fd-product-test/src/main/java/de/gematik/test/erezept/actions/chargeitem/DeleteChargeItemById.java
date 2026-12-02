@@ -30,6 +30,8 @@ import de.gematik.test.erezept.fhir.values.PrescriptionId;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
+import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @Slf4j
@@ -38,10 +40,13 @@ public class DeleteChargeItemById extends ErpAction<EmptyResource> {
   private final PrescriptionId prescriptionId;
 
   public static DeleteChargeItemById withId(PrescriptionId prescriptionId) {
-    return new DeleteChargeItemById(prescriptionId);
+    return new Instrumented.InstrumentedBuilder<>(
+            DeleteChargeItemById.class, new Object[] {prescriptionId})
+        .newInstance();
   }
 
   @Override
+  @Step("{0} löscht das ChargeItem mit der ID #prescriptionId")
   public ErpInteraction<EmptyResource> answeredBy(Actor actor) {
     val interaction = this.performCommandAs(new ChargeItemDeleteCommand(prescriptionId), actor);
     log.info(format("Deleted ChargeItem with ID: {0} !", prescriptionId));

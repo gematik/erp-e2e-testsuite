@@ -217,7 +217,7 @@ class ErpFdTestsuiteFactoryTest extends ErpFhirBuildingTest {
         MissingAbilityException.class, () -> SafeAbility.getAbility(patient, RawHttpAbility.class));
     assertDoesNotThrow(() -> config.equipForTslDownload(patient));
     assertDoesNotThrow(
-        () -> SafeAbility.getAbility(patient, TSLAbility.class).config().getDefaultBaseUrl());
+        () -> SafeAbility.getAbility(patient, TslAbility.class).config().getDefaultBaseUrl());
     assertNotNull(config.getActiveEnvironment().getInternet().getTslBaseUrl());
   }
 
@@ -231,7 +231,7 @@ class ErpFdTestsuiteFactoryTest extends ErpFhirBuildingTest {
         () -> SafeAbility.getAbility(pharmacy, RawHttpAbility.class));
     assertDoesNotThrow(() -> config.equipForTslDownload(pharmacy));
     assertDoesNotThrow(
-        () -> SafeAbility.getAbility(pharmacy, TSLAbility.class).config().getDefaultBaseUrl());
+        () -> SafeAbility.getAbility(pharmacy, TslAbility.class).config().getDefaultBaseUrl());
     assertNotNull(config.getActiveEnvironment().getTi().getTslBaseUrl());
   }
 
@@ -244,7 +244,7 @@ class ErpFdTestsuiteFactoryTest extends ErpFhirBuildingTest {
         MissingAbilityException.class, () -> SafeAbility.getAbility(doc, RawHttpAbility.class));
     assertDoesNotThrow(() -> config.equipForTslDownload(doc));
     assertDoesNotThrow(
-        () -> SafeAbility.getAbility(doc, TSLAbility.class).config().getDefaultBaseUrl());
+        () -> SafeAbility.getAbility(doc, TslAbility.class).config().getDefaultBaseUrl());
     assertNotNull(config.getActiveEnvironment().getTi().getTslBaseUrl());
   }
 

@@ -28,6 +28,7 @@ import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import lombok.val;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @Slf4j
@@ -35,7 +36,8 @@ public class DownloadAuditEventById extends ErpAction<ErxAuditEventBundle> {
 
   private final AuditEventGetByIdCommand cmd;
 
-  private DownloadAuditEventById(AuditEventGetByIdCommand cmd) {
+  // constructor is instrumented instantiated
+  protected DownloadAuditEventById(AuditEventGetByIdCommand cmd) { // NOSONAR
     this.cmd = cmd;
   }
 
@@ -59,6 +61,9 @@ public class DownloadAuditEventById extends ErpAction<ErxAuditEventBundle> {
   }
 
   public static DownloadAuditEventById forPrescriptionId(PrescriptionId prescriptionId) {
-    return new DownloadAuditEventById(new AuditEventGetByIdCommand(prescriptionId));
+    return new Instrumented.InstrumentedBuilder<>(
+            DownloadAuditEventById.class,
+            new Object[] {new AuditEventGetByIdCommand(prescriptionId)})
+        .newInstance();
   }
 }

@@ -21,8 +21,10 @@
 package de.gematik.test.core.expectations.verifier.tprescriptionverifier;
 
 import de.gematik.test.core.expectations.requirements.ErpAfos;
+import de.gematik.test.core.expectations.requirements.RequirementsSet;
 import de.gematik.test.core.expectations.verifier.VerificationStep;
 import de.gematik.test.erezept.fhir.r4.erp.ErxMedicationDispense;
+import de.gematik.test.erezept.fhir.r4.erp.ErxMedicationDispenseBundle;
 import de.gematik.test.erezept.fhir.r4.erp.GemErpMedication;
 import de.gematik.test.erezept.fhir.r4.erp.tprescription.ErpTPrescriptionCarbonCopy;
 import de.gematik.test.erezept.trezept.TRegisterLog;
@@ -173,7 +175,6 @@ public class CarbonCopyVerifier {
   }
 
   public static VerificationStep<List<TRegisterLog>> checkPresenceAccessToken() {
-
     Predicate<List<TRegisterLog>> predicate =
         logs ->
             logs.stream()
@@ -187,6 +188,30 @@ public class CarbonCopyVerifier {
 
     return new VerificationStep.StepBuilder<List<TRegisterLog>>(
             ErpAfos.A_27821.getRequirement(), "Das AccessToken muss vorhanden sein")
+        .predicate(predicate)
+        .accept();
+  }
+
+  public static VerificationStep<ErpTPrescriptionCarbonCopy> compareDosageDgMPsInDispAndCarbCopy(
+      RequirementsSet requirementsSet, ErxMedicationDispenseBundle medicationDispensePair) {
+    val gemDispensDosages =
+        medicationDispensePair.getMedicationDispenses().stream()
+            .findFirst()
+            .orElseThrow(
+                () ->
+                    new AssertionError(
+                        NO_MEDICATION_DISPENSE_AND_GEM_ERP_MEDICATION_PAIR + TO_VERIFY_CARBON_COPY))
+            .getDosageInstruction();
+    val expectedCount = gemDispensDosages.size();
+    Predicate<ErpTPrescriptionCarbonCopy> predicate =
+        carbonCopy ->
+            carbonCopy
+                .getMedicationDispense()
+                .getDosageInstructionDgMPs()
+                .equals(gemDispensDosages);
+    return new VerificationStep.StepBuilder<ErpTPrescriptionCarbonCopy>(
+            requirementsSet.getRequirement(),
+            "Die Anzahl der Dosierungen in der CarbonCopy ist: " + expectedCount)
         .predicate(predicate)
         .accept();
   }

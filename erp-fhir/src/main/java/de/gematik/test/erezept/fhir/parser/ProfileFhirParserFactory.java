@@ -36,6 +36,7 @@ import de.gematik.test.erezept.fhir.profiles.definitions.*;
 import de.gematik.test.erezept.fhir.profiles.version.*;
 import de.gematik.test.erezept.fhir.r4.dav.DavPkvAbgabedatenBundle;
 import de.gematik.test.erezept.fhir.r4.erp.*;
+import de.gematik.test.erezept.fhir.r4.erp.tprescription.ErpCarbonCopyMediDispense;
 import de.gematik.test.erezept.fhir.r4.eu.*;
 import de.gematik.test.erezept.fhir.r4.kbv.*;
 import java.util.EnumMap;
@@ -143,7 +144,10 @@ public class ProfileFhirParserFactory {
               .mappingTo(EuMedicationDispense.class),
           ResourceTypeHint.forStructure(GemErpEuStructDef.EU_MEDICATION)
               .forAllVersionsFrom(EuVersion.class)
-              .mappingTo(EuMedication.class));
+              .mappingTo(EuMedication.class),
+          ResourceTypeHint.forStructure(GemErpTPrescStructDef.MEDICATION_DISPENSE)
+              .forAllVersionsFrom(TPrescrVersion.class)
+              .mappingTo(ErpCarbonCopyMediDispense.class));
   private static final Map<ValidatorType, ValidatorFhir> validatorCache =
       new EnumMap<>(ValidatorType.class);
 

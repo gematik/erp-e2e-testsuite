@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @RequiredArgsConstructor
@@ -38,35 +39,56 @@ public class GetMedicationDispense extends ErpAction<ErxMedicationDispenseBundle
   private final MedicationDispenseGetCommand medicationDispenseGetCommand;
 
   public static GetMedicationDispense whenHandedOver(SearchPrefix searchPrefix, LocalDate date) {
-    return new GetMedicationDispense(
-        new MedicationDispenseGetCommand(
-            IQueryParameter.search().whenHandedOver(searchPrefix, date).createParameter()));
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMedicationDispense.class,
+            new Object[] {
+              new MedicationDispenseGetCommand(
+                  IQueryParameter.search().whenHandedOver(searchPrefix, date).createParameter())
+            })
+        .newInstance();
   }
 
   public static GetMedicationDispense whenHandedOverDefault() {
-    return new GetMedicationDispense(new MedicationDispenseGetCommand());
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMedicationDispense.class, new Object[] {new MedicationDispenseGetCommand()})
+        .newInstance();
   }
 
   public static GetMedicationDispense whenPrepared(SearchPrefix searchPrefix, LocalDate date) {
-    return new GetMedicationDispense(
-        new MedicationDispenseGetCommand(
-            IQueryParameter.search().whenPrepared(searchPrefix, date).createParameter()));
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMedicationDispense.class,
+            new Object[] {
+              new MedicationDispenseGetCommand(
+                  IQueryParameter.search().whenPrepared(searchPrefix, date).createParameter())
+            })
+        .newInstance();
   }
 
   public static GetMedicationDispense withCount(int count) {
-    return new GetMedicationDispense(
-        new MedicationDispenseGetCommand(
-            IQueryParameter.search().withCount(count).createParameter()));
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMedicationDispense.class,
+            new Object[] {
+              new MedicationDispenseGetCommand(
+                  IQueryParameter.search().withCount(count).createParameter())
+            })
+        .newInstance();
   }
 
   public static GetMedicationDispense withQueryParams(List<IQueryParameter> queryParameter) {
-    return new GetMedicationDispense(new MedicationDispenseGetCommand(queryParameter));
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMedicationDispense.class,
+            new Object[] {new MedicationDispenseGetCommand(queryParameter)})
+        .newInstance();
   }
 
   public static GetMedicationDispense fromPerformer(TelematikID telematikId) {
-    return new GetMedicationDispense(
-        new MedicationDispenseGetCommand(
-            IQueryParameter.search().fromPerformer(telematikId).createParameter()));
+    return new Instrumented.InstrumentedBuilder<>(
+            GetMedicationDispense.class,
+            new Object[] {
+              new MedicationDispenseGetCommand(
+                  IQueryParameter.search().fromPerformer(telematikId).createParameter())
+            })
+        .newInstance();
   }
 
   @Override

@@ -24,6 +24,7 @@ import static java.text.MessageFormat.format;
 
 import de.gematik.test.erezept.ErpInteraction;
 import de.gematik.test.erezept.fhir.r4.erp.ErxAuditEventBundle;
+import de.gematik.test.erezept.fhir.r4.erp.ErxCommunicationBundle;
 import java.time.Instant;
 import java.util.List;
 import java.util.function.Predicate;
@@ -120,5 +121,11 @@ public class ErpInteractionPoller {
     return auditEventBundle ->
         auditEventBundle.getAuditEvents().stream()
             .anyMatch(ae -> ae.getRecorded().toInstant().isAfter(timestamp));
+  }
+
+  public static @NonNull Predicate<ErxCommunicationBundle> getStpPollingByCommunicationMessage(
+      String message) {
+    return bundle ->
+        bundle.getCommunications().stream().anyMatch(com -> com.getMessage().contains(message));
   }
 }

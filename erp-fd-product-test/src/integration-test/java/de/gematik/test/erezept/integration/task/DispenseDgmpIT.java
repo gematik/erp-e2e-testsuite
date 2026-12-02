@@ -225,7 +225,7 @@ class DispenseDgmpIT extends ErpTest {
     apoAmFlughafen.attemptsTo(
         Verify.that(dispensation)
             .withExpectedType(ErpBfd.B_FD_1729)
-            .hasResponseWith(returnCode(200))
+            .hasResponseWith(returnCode(204))
             .isCorrect());
   }
 

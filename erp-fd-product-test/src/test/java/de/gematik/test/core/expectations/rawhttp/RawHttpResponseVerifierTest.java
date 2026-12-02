@@ -69,7 +69,7 @@ class RawHttpResponseVerifierTest {
     UnirestInstance client = Unirest.spawnInstance();
     client.config().defaultBaseUrl(wiremockExtension.baseUrl());
     actor.can(new RawHttpAbility(client));
-    response = assertDoesNotThrow(() -> actor.asksFor(new GetOcspListResponse()));
+    response = assertDoesNotThrow(() -> actor.asksFor(GetOcspListResponse.fromBackend()));
   }
 
   @AfterEach

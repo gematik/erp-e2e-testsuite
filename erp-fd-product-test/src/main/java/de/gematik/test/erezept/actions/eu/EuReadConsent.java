@@ -26,13 +26,15 @@ import de.gematik.test.erezept.client.usecases.eu.EuConsentGetCommand;
 import de.gematik.test.erezept.fhir.r4.eu.EuConsentBundle;
 import lombok.AllArgsConstructor;
 import net.serenitybdd.annotations.Step;
+import net.serenitybdd.core.steps.Instrumented;
 import net.serenitybdd.screenplay.Actor;
 
 @AllArgsConstructor
 public class EuReadConsent extends ErpAction<EuConsentBundle> {
 
   public static EuReadConsent forOneSelf() {
-    return new EuReadConsent();
+    return new Instrumented.InstrumentedBuilder<>(EuReadConsent.class, new Object[] {})
+        .newInstance();
   }
 
   @Step("{0} liest den EU-Consent")
